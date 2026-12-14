@@ -1,16 +1,18 @@
-# Quản lý trung tâm dạy thêm
+# Mầm: Ứng dụng quản lý trung tâm dạy thêm
 
-Ứng dụng Spring Boot 4.0.9 cho nhân sự của trung tâm. Giao diện tiếng Việt dùng Spring MVC, Thymeleaf và Spring Security. Dữ liệu được lưu trong **MySQL 8.4** bằng Spring Data JPA và JDBC. Dữ liệu minh họa là giả lập.
+Mầm giúp trung tâm quản lý hồ sơ học viên và phụ huynh, ghi danh, xếp lịch học, phân công giáo viên và theo dõi học phí, thù lao. Giáo viên có thể điểm danh, duyệt yêu cầu xin nghỉ, giao bài tập và đăng thông báo cho lớp.
 
-## 1. Chuẩn bị máy
+Ứng dụng sử dụng Java 21 và Spring Boot 4.0.9. Giao diện tiếng Việt được xây dựng bằng Spring MVC và Thymeleaf. Spring Security xử lý đăng nhập và phân quyền. Dữ liệu được lưu trong **MySQL 8.4**, truy cập qua Spring Data JPA và JDBC. Toàn bộ dữ liệu mẫu là hư cấu.
 
-- Cài **JDK 21**, đặt biến `JAVA_HOME` trỏ đến thư mục JDK. Kiểm tra bằng `java -version`.
-- Cài và khởi động **MySQL Community Server 8.4** trên máy cá nhân. Cài đặt MySQL Workbench riêng lẻ không thay thế máy chủ MySQL.
-- Giải nén mã nguồn. Mở terminal tại thư mục chứa `pom.xml`. Lần đầu Maven Wrapper cần Internet để tải Maven và thư viện. Không cần cài Maven riêng.
+## 1. Chuẩn bị
 
-## 2. Tạo cơ sở dữ liệu lần đầu
+- Cài **JDK 21**, đặt `JAVA_HOME` trỏ đến thư mục JDK rồi chạy `java -version` để kiểm tra.
+- Cài và khởi động **MySQL Community Server 8.4** trên máy cá nhân. Nếu chỉ cài MySQL Workbench, bạn vẫn cần cài MySQL Server.
+- Giải nén mã nguồn và mở cửa sổ dòng lệnh tại thư mục chứa `pom.xml`. Lần chạy đầu tiên, Maven Wrapper cần kết nối Internet để tải Maven và các thư viện. Không cần cài Maven riêng.
 
-Trong MySQL Workbench hoặc MySQL CLI, đăng nhập bằng tài khoản quản trị **máy cục bộ**. Dùng một cơ sở dữ liệu mới, dành riêng cho đồ án. Chạy từng lệnh dưới đây. Lệnh `CREATE USER` trả về mật khẩu ngẫu nhiên; lưu mật khẩu đó ở chỗ riêng để nhập tại bước 3. Không dùng mật khẩu đăng nhập giao diện web làm mật khẩu MySQL.
+## 2. Tạo cơ sở dữ liệu
+
+Mở MySQL Workbench hoặc MySQL CLI và đăng nhập bằng tài khoản quản trị MySQL trên máy cá nhân. Chạy lần lượt các lệnh sau để tạo cơ sở dữ liệu và tài khoản riêng cho ứng dụng. Lưu mật khẩu ngẫu nhiên do `CREATE USER` trả về để dùng ở bước 3.
 
 ```sql
 CREATE DATABASE trungtam CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
@@ -19,11 +21,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES
   ON trungtam.* TO 'trungtam'@'127.0.0.1';
 ```
 
-Nếu đã có tài khoản phù hợp, bỏ qua lệnh tạo người dùng và cấp quyền cho đúng tài khoản. Không xóa cơ sở dữ liệu đang có để chạy lại. Khi mở ứng dụng, Spring khởi tạo các bảng còn thiếu theo thứ tự `schema.sql`, `teaching.sql`, `finance.sql`, `notice.sql` trong `src/main/resources`. Không cần nhập dữ liệu bằng tay.
+Nếu đã có tài khoản MySQL phù hợp, bỏ qua `CREATE USER` và sửa tên tài khoản trong lệnh `GRANT`. Không cần xóa cơ sở dữ liệu khi chạy lại ứng dụng.
 
-## 3. Đóng gói và chạy
+Khi khởi động, ứng dụng tự tạo các bảng còn thiếu bằng cách chạy `schema.sql`, `teaching.sql`, `finance.sql` và `notice.sql` trong `src/main/resources`.
 
-Kết nối mặc định: `127.0.0.1:3306/trungtam`. Biến `DB_USER` mặc định là `trungtam`, `DB_PORT` mặc định là `3306`. Nếu khác, đặt lại hai biến này trong cùng cửa sổ terminal. Biến `DB_PASSWORD` là bắt buộc.
+## 3. Đóng gói và chạy ứng dụng
+
+Mặc định, ứng dụng kết nối đến `127.0.0.1:3306/trungtam` bằng tài khoản `trungtam`. Nếu dùng tài khoản hoặc cổng khác, đặt `DB_USER` hoặc `DB_PORT` trong cửa sổ dòng lệnh đang dùng. Khi được hỏi, nhập mật khẩu MySQL ở bước 2 để đặt `DB_PASSWORD`.
 
 ### Windows PowerShell
 
@@ -45,13 +49,25 @@ export DB_PASSWORD
 java -jar target/trung-tam-1.0.0.jar
 ```
 
-Mở <http://127.0.0.1:8084/login>. Ứng dụng chỉ lắng nghe trên máy đang chạy. Dùng một trong ba tài khoản mẫu: `demo-admin` (quản trị), `demo-teacher` (giáo viên), `demo-assistant` (trợ giảng). Mật khẩu giao diện web cho cả ba là `Demo-Center-146!`. Không đưa bản dữ liệu mẫu lên Internet.
+### Đăng nhập
 
-Để dừng, nhấn Ctrl+C. Chạy lại lệnh `java -jar` trong cùng terminal để mở lại dữ liệu MySQL. Nếu mở terminal khác, nhập lại mật khẩu MySQL. Với cơ sở dữ liệu trống, muốn bỏ dữ liệu mẫu thì đặt `CENTER_SEED=false` và đặt `CENTER_ADMIN_PASSWORD` riêng (10 đến 72 byte) trước lần chạy đầu để tạo tài khoản `admin`. Tắt chế độ mẫu không xóa dữ liệu hoặc tài khoản đã tồn tại. Không đưa tệp mật khẩu, thông tin kết nối riêng hay dữ liệu người thật vào bài nộp.
+Mở <http://127.0.0.1:8084/login> trên máy đang chạy ứng dụng. Theo mặc định, chỉ máy này truy cập được.
+
+| Vai trò | Tên đăng nhập |
+| --- | --- |
+| Quản trị viên | `demo-admin` |
+| Giáo viên | `demo-teacher` |
+| Trợ giảng | `demo-assistant` |
+
+Cả ba tài khoản mẫu dùng mật khẩu `Demo-Center-146!`. Chỉ dùng các tài khoản này trên máy cá nhân.
+
+Nhấn `Ctrl+C` để dừng. Muốn mở lại, chạy `java -jar target/trung-tam-1.0.0.jar` trong cùng cửa sổ. Dữ liệu vẫn được lưu trong MySQL. Nếu mở cửa sổ mới, đặt lại các biến môi trường đã dùng.
+
+**Nếu không dùng dữ liệu mẫu:** Trước lần chạy đầu tiên với cơ sở dữ liệu trống, đặt `CENTER_SEED=false` và `CENTER_ADMIN_PASSWORD` để tạo tài khoản `admin`. Mật khẩu phải có ít nhất 10 ký tự và không quá 72 byte khi mã hóa UTF-8. Tắt chế độ dữ liệu mẫu không xóa các tài khoản hay dữ liệu đã có. Không đưa mật khẩu riêng, thông tin kết nối hoặc dữ liệu cá nhân thật vào bài nộp.
 
 ## 4. Kiểm thử
 
-Các ca kiểm thử tích hợp dùng MySQL 8.4. Dùng tài khoản riêng, chỉ có quyền đối với các cơ sở dữ liệu tạm có tiền tố `j2eetest`. Không cấp quyền vào dữ liệu ứng dụng và không dùng tài khoản quản trị để chạy kiểm thử. Tạo tài khoản một lần trên **máy cục bộ**:
+Các bài kiểm thử tích hợp sử dụng MySQL 8.4. Dùng tài khoản quản trị MySQL trên máy cá nhân để chạy các lệnh sau một lần. Tài khoản `trungtam_test` chỉ có quyền trên các cơ sở dữ liệu tạm có tên bắt đầu bằng `j2eetest`. Không cấp quyền trên cơ sở dữ liệu của ứng dụng và không dùng tài khoản quản trị để chạy kiểm thử.
 
 ```sql
 CREATE USER 'trungtam_test'@'127.0.0.1' IDENTIFIED BY RANDOM PASSWORD;
@@ -59,7 +75,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES
   ON `j2eetest%`.* TO 'trungtam_test'@'127.0.0.1';
 ```
 
-Hãy đặt mật khẩu được MySQL trả về vào `TEST_DB_PASSWORD`, không lưu vào mã nguồn. Nếu chạy máy chủ ở cổng khác, đặt `TEST_DB_PORT` (mặc định 3306). Tên tài khoản có thể đổi qua `TEST_DB_USER` (mặc định `trungtam_test`).
+Khi được hỏi, nhập mật khẩu do `CREATE USER` trả về để đặt `TEST_DB_PASSWORD`. Không lưu mật khẩu trong mã nguồn. Nếu dùng cổng hoặc tài khoản khác, đặt `TEST_DB_PORT` (mặc định `3306`) hoặc `TEST_DB_USER` (mặc định `trungtam_test`).
 
 Trên Windows PowerShell:
 
@@ -76,35 +92,51 @@ export TEST_DB_PASSWORD
 ./mvnw test
 ```
 
-Mỗi ngữ cảnh ứng dụng kiểm thử tạo một cơ sở dữ liệu tạm mang tên riêng rồi xóa khi đóng. Có thể chạy riêng nhóm đối chiếu MySQL bằng `.\mvnw.cmd "-Dtest=MySqlIT" test` hoặc `./mvnw -Dtest=MySqlIT test`.
+Mỗi lần Spring khởi tạo môi trường kiểm thử, ứng dụng tạo một cơ sở dữ liệu tạm có tên riêng và xóa nó khi kết thúc. Để chỉ chạy nhóm kiểm thử `MySqlIT`, dùng `.\mvnw.cmd "-Dtest=MySqlIT" test` trên PowerShell hoặc `./mvnw -Dtest=MySqlIT test` trên Bash.
 
-Khi trình diễn, có thể xem `SELECT VERSION();` và `SHOW TABLES FROM trungtam;` trong MySQL. Bảng `google_staff_access` lưu các yêu cầu và tài khoản đã liên kết. Nếu gặp `Access denied`, kiểm tra mật khẩu, tên tài khoản và quyền của tài khoản trên đúng nhóm cơ sở dữ liệu. Nếu gặp `Communications link failure`, kiểm tra dịch vụ MySQL và cổng.
+### Kiểm tra kết nối MySQL
 
-## 5. Đường đi khi trình diễn
+- Chạy `SELECT VERSION();` để xem phiên bản MySQL và `SHOW TABLES FROM trungtam;` để xem các bảng của ứng dụng.
+- `Access denied`: kiểm tra tên tài khoản, mật khẩu và quyền trên cơ sở dữ liệu đang dùng.
+- `Communications link failure`: kiểm tra MySQL Server đã khởi động chưa và ứng dụng có kết nối đúng cổng không.
 
+## 5. Hướng dẫn chạy thử
 
-1. Quản trị viên mở Học viên, Phụ huynh, Lớp học và Ghi danh. Một phụ huynh có thể liên kết với nhiều học viên. Mỗi lượt ghi danh có ngày bắt đầu học riêng.
-2. Phân công giáo viên ở Nhân sự, tạo hai buổi tại Lịch học. Khi gia đình gọi, quản trị hoặc giáo viên phụ trách ghi nhận đúng người gọi; giáo viên của lớp duyệt.
-3. Quản trị đặt học phí và lập khoản thu, ví dụ 800.000 ₫ trọn khóa, ghi nhận đã thu 300.000 ₫ và xem còn phải thu 500.000 ₫.
-4. Giáo viên phụ trách xin dạy thay; quản trị chọn một tài khoản giáo viên khác và đặt đơn giá cho người dạy thực tế. Người thay hoàn thành buổi đó. Buổi kế tiếp vẫn giữ giáo viên đã phân công; bảng công chỉ ghi khoản của người dạy thay cho buổi này. Trợ giảng hỗ trợ điểm danh, không thay giáo viên hoàn thành buổi.
-5. Bảng tài chính phân biệt khoản đã lập, thực thu, còn phải thu, công phát sinh, thực chi và dòng tiền. Dòng tiền không phải lợi nhuận. Không thanh toán thật, không có tài khoản cho gia đình, và không tích hợp Zalo.
+Ví dụ sau dùng lớp **Tiếng Anh 7** trong dữ liệu mẫu. Để đổi vai trò, hãy đăng xuất rồi đăng nhập bằng tài khoản tương ứng.
 
-Học phí tính theo buổi chỉ dành cho lớp 1:1. Khi hoàn thành, cần đúng một học viên đang ghi danh, có phương án học phí, và giáo viên thực dạy đã được đặt đơn giá. Hủy buổi không tính học phí theo buổi hoặc công dạy.
+1. **Xem hồ sơ và ghi danh.** Đăng nhập bằng `demo-admin`. Mở **Ghi danh** để xem ngày bắt đầu học của Nguyễn Minh An. Vào **Phụ huynh**, tạo hồ sơ và liên kết với An. Một phụ huynh có thể liên kết với nhiều học viên.
+2. **Phân công giáo viên và xếp lịch.** Trong **Nhân sự**, phân công `demo-teacher` phụ trách lớp Tiếng Anh 7 và tạo thêm một tài khoản giáo viên để dạy thay. Trong **Lịch học**, chọn ngày bắt đầu là hôm nay, nhập giờ học và đặt **Số tuần** là 2.
+3. **Thu học phí.** Trong **Tài chính**, đặt mức học phí trọn khóa của An là 800.000 ₫ rồi lập khoản thu. Lập phiếu thu 300.000 ₫ và kiểm tra số tiền còn phải thu là 500.000 ₫.
+4. **Duyệt yêu cầu xin nghỉ.** Mở buổi học hôm nay, chọn phụ huynh đã gọi xin nghỉ cho An và nhập lý do. Đăng nhập bằng `demo-teacher` để duyệt yêu cầu.
+5. **Phân công dạy thay.** Giáo viên phụ trách gửi yêu cầu tìm người dạy thay cho buổi học hôm nay. Quản trị viên mở **Lịch học → Việc cần xử lý** để phân công giáo viên khác. Trong **Tài chính**, đặt mức thù lao cho giáo viên dạy thay là 150.000 ₫ mỗi buổi.
+6. **Hoàn thành buổi học.** Đăng nhập bằng tài khoản của giáo viên dạy thay, điểm danh học viên còn lại, giao bài tập và xác nhận hoàn thành. Kiểm tra buổi học tuần sau vẫn do giáo viên được phân công ban đầu phụ trách.
+7. **Đối chiếu thu chi.** Kiểm tra phiếu thu 300.000 ₫ và khoản thù lao 150.000 ₫ của giáo viên dạy thay. Khoản thù lao chưa thanh toán chưa tính vào thực chi. Dòng tiền thuần bằng thực thu trừ thực chi, không phải lợi nhuận.
 
+**Học phí theo buổi** chỉ áp dụng cho lớp một kèm một (1:1). Khi xác nhận hoàn thành, lớp phải có đúng một học viên đang theo học, học viên đã được đặt mức học phí và giáo viên trực tiếp giảng dạy đã được đặt mức thù lao. Buổi học bị hủy không phát sinh học phí theo buổi hay thù lao.
 
-## Đăng nhập bằng Google (tùy chọn)
+Trợ giảng được phân công có thể hỗ trợ điểm danh nhưng không thể xác nhận hoàn thành buổi học. Ứng dụng chỉ ghi nhận thu chi, không xử lý thanh toán trực tuyến. Học viên và phụ huynh chưa có tài khoản đăng nhập. Ứng dụng không tích hợp Zalo.
 
-Khi chạy trên máy cá nhân, chỉ cần tên đăng nhập và mật khẩu. Để bật Google cho bản trực tuyến:
+## 6. Đăng nhập bằng Google (tùy chọn)
 
-1. Dùng cơ sở dữ liệu riêng, tắt dữ liệu mẫu (`CENTER_SEED=false`), đặt `CENTER_ADMIN_PASSWORD` và đăng nhập thử bằng tài khoản `admin`. Các tài khoản có tên bắt đầu bằng `demo-` không được duyệt yêu cầu hay liên kết Google.
-2. Trong Google Auth Platform, tạo ứng dụng khách loại **Web application** dành cho trung tâm. Thêm chính xác địa chỉ sau vào **Authorized redirect URIs**:
+Khi chạy trên máy cá nhân, chỉ cần dùng tên đăng nhập và mật khẩu ở mục 3. Các bước sau dành cho bản trực tuyến.
+
+### Cấu hình
+
+1. Dùng cơ sở dữ liệu riêng, đặt `CENTER_SEED=false` và `CENTER_ADMIN_PASSWORD` trước lần chạy đầu tiên. Đăng nhập thử bằng tài khoản `admin`. Tài khoản bắt đầu bằng `demo-` không thể duyệt yêu cầu hay liên kết với Google.
+2. Trong Google Auth Platform, tạo ứng dụng khách loại **Web application**. Thêm địa chỉ sau vào **Authorized redirect URIs**:
+
    `https://j2ee-production-976c945b.up.railway.app/login/oauth2/code/google`
    Nếu đổi tên miền, cập nhật đồng thời địa chỉ trong `GoogleLogin.java`, cấu hình của Google và bài kiểm thử chuyển hướng.
-3. Đặt `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong phần biến môi trường riêng của dịch vụ Spring Boot rồi khởi động lại. Thiếu một trong hai biến thì nút đăng nhập bằng Google sẽ ẩn. Chỉ yêu cầu `openid`, `email` và `profile`.
-4. Nhân viên chọn **Đăng nhập bằng Google**, dùng Gmail hoặc tài khoản Google Workspace có địa chỉ đã xác minh thuộc tên miền của tổ chức. Lần đầu, hệ thống lưu yêu cầu nhưng chưa cho truy cập.
-5. Quản trị viên mở **Nhân sự → Duyệt đăng nhập bằng Google**, kiểm tra địa chỉ email rồi chọn đúng tài khoản nhân viên. Nếu chưa có, tạo tài khoản và chọn vai trò ở trang Nhân sự. Sau khi được duyệt, nhân viên đăng nhập lại. Mỗi tài khoản chỉ liên kết với một tài khoản Google.
-6. Chọn **Từ chối yêu cầu** hoặc **Thu hồi quyền đăng nhập bằng Google** khi cần. Phiên Google đã bị thu hồi sẽ kết thúc ở yêu cầu tiếp theo. Mật khẩu nội bộ không bị thay đổi.
+3. Đặt `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong phần biến môi trường riêng của dịch vụ Spring Boot rồi khởi động lại. Nếu thiếu một trong hai biến, ứng dụng sẽ ẩn nút đăng nhập bằng Google. Phạm vi truy cập gồm `openid`, `email` và `profile`.
+### Duyệt quyền đăng nhập
 
-Có thể kiểm tra riêng giao diện và phân quyền mà không cần tài khoản Google hoặc MySQL:
+1. Nhân viên chọn **Đăng nhập bằng Google** và dùng địa chỉ Gmail đã xác minh hoặc tài khoản Google Workspace có địa chỉ đã xác minh thuộc tên miền của tổ chức. Lần đầu đăng nhập, nhân viên phải chờ quản trị viên duyệt.
+2. Quản trị viên mở **Nhân sự → Duyệt đăng nhập bằng Google**, đối chiếu địa chỉ email và chọn tài khoản nhân viên tương ứng. Nếu chưa có tài khoản, tạo tài khoản và chọn vai trò tại trang **Nhân sự**.
+3. Sau khi được duyệt, nhân viên đăng nhập lại bằng Google. Mỗi tài khoản nhân viên chỉ liên kết với một tài khoản Google. Bảng `google_staff_access` lưu yêu cầu và thông tin liên kết.
+Quản trị viên có thể chọn **Từ chối yêu cầu** hoặc **Thu hồi quyền đăng nhập bằng Google**. Khi quyền bị thu hồi, ứng dụng sẽ yêu cầu đăng nhập lại ở lần truy cập tiếp theo. Mật khẩu nội bộ không thay đổi.
+
+### Kiểm thử
+
+Để kiểm tra giao diện và phân quyền, không cần tài khoản Google hay MySQL:
 `./mvnw -Dtest=GoogleLoginTest,GoogleApprovalTest,GoogleDisabledTest test`.
 Kiểm tra liên kết tài khoản trên MySQL với `./mvnw -Dtest=GoogleAccessIT test` sau khi cấu hình cơ sở dữ liệu kiểm thử.
