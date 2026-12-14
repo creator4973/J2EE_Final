@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trang giảng dạy</title><link rel="stylesheet" th:href="@{/center.css}"></head>
+<body><main style="max-width:760px;margin:5vh auto;padding:1.5rem">
+<h1>Trang giảng dạy</h1><p><a th:href="@{/teaching}">Lịch dạy</a></p><p><a th:href="@{/notice}">Thông báo theo lớp</a></p>
+<form th:action="@{/logout}" method="post"><button type="submit">Đăng xuất</button></form>
+</main></body></html>

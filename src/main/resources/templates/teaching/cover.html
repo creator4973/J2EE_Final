@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="picker(l)">
+  <button type="button" class="mam-pick" aria-haspopup="dialog" th:aria-controls="|cover-${l.id}|"
+          th:aria-label="|Phân công cho ${l.className} ngày ${#temporals.format(l.lessonDate, 'dd/MM/yyyy')} lúc ${l.startTime}|">Phân công</button>
+  <dialog class="mam-cover" th:id="|cover-${l.id}|" th:aria-labelledby="|title-${l.id}|"
+          th:with="teachers=${coverCandidates.?[role == 'TEACHER' and username != #vars.l.teacher]},
+                   assistants=${coverCandidates.?[role == 'ASSISTANT' and username != #vars.l.teacher]}">
+    <div class="mam-cover-top">
+      <div>
+        <span class="mam-eyebrow">Chỉ buổi học này</span>
+        <h2 th:id="|title-${l.id}|">Phân công dạy thay</h2>
+      </div>
+      <button type="button" class="mam-close" aria-label="Đóng" data-dismiss>×</button>
+    </div>
+    <div class="mam-date-card">
+      <strong th:text="${l.className}"></strong>
+      <time th:datetime="${l.lessonDate}" th:text="|${#temporals.format(l.startTime, 'HH:mm')} · ${#temporals.format(l.lessonDate, 'dd/MM/yyyy')}|"></time>
+      <p th:text="|Giáo viên: ${l.teacher}|"></p>
+      <p th:text="${l.coverReason}"></p>
+    </div>
+    <form method="post" th:action="@{/admin/teaching/{id}/cover(id=${l.id})}" th:unless="${teachers.empty}">
+      <input type="hidden" name="role" value="SUBSTITUTE">
+      <label>Giáo viên dạy thay
+        <select name="username" required autocomplete="off">
+          <option value="" disabled selected>Chọn giáo viên</option>
+          <option th:each="p : ${teachers}" th:value="${p.username}" th:text="|${p.displayName} · ${p.username}|"></option>
+        </select>
+      </label>
+      <div class="mam-confirm">
+        <button type="button" data-dismiss class="mam-secondary">Để sau</button>
+        <button type="submit">Xác nhận dạy thay</button>
+      </div>
+    </form>
+    <p class="muted" th:if="${teachers.empty}">Chưa có giáo viên khác đang hoạt động.</p>
+    <details>
+      <summary>Phân công trợ giảng hỗ trợ điểm danh</summary>
+      <p th:if="${assistants.empty}" class="muted">Chưa có trợ giảng đang hoạt động.</p>
+      <form method="post" th:unless="${assistants.empty}" th:action="@{/admin/teaching/{id}/cover(id=${l.id})}">
+        <input type="hidden" name="role" value="ASSISTANT">
+        <label>Trợ giảng
+          <select name="username" required autocomplete="off">
+            <option value="" disabled selected>Chọn trợ giảng</option>
+            <option th:each="p : ${assistants}" th:value="${p.username}" th:text="|${p.displayName} · ${p.username}|"></option>
+          </select>
+        </label>
+        <button type="submit">Xác nhận phân công</button>
+      </form>
+    </details>
+    <details>
+      <summary>Từ chối yêu cầu</summary>
+      <form method="post" th:action="@{/admin/teaching/{id}/cover(id=${l.id})}">
+        <input type="hidden" name="role" value="REJECTED">
+        <p>Giáo viên ban đầu vẫn phụ trách buổi học này.</p>
+        <button type="submit" class="mam-reject">Xác nhận từ chối</button>
+      </form>
+    </details>
+  </dialog>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Học viên')}"></head>
+<body><header th:replace="~{shared :: header('students')}"></header>
+<main class="mam-lane mam-people">
+<link rel="stylesheet" th:href="@{/admin/mam-directory.css}">
+<p class="mam-kicker">Quản lý hồ sơ</p>
+<h1>Học viên</h1>
+<section class="panel"><h2 th:text="${studentForm.id == null ? 'Thêm học viên' : 'Sửa hồ sơ học viên'}"></h2>
+<form class="mam-form" th:action="@{/students}" th:object="${studentForm}" method="post">
+<input type="hidden" th:field="*{id}">
+<p role="alert" th:each="err : ${#fields.errors('*')}" th:text="${err}"></p>
+<p><label>Mã học viên <input th:field="*{code}" maxlength="16" required></label></p>
+<p><label>Họ và tên <input th:field="*{fullName}" maxlength="80" required></label></p>
+<div class="actions">
+  <button>Lưu hồ sơ học viên</button>
+  <a th:if="${studentForm.id != null}" th:href="@{/students}">Hủy sửa</a>
+</div>
+</form></section>
+<section class="panel">
+  <h2>Danh sách học viên</h2>
+  <p class="muted" th:if="${rows.empty}">Chưa có học viên.</p>
+  <ul class="mam-people-list">
+    <li class="mam-person actions" th:each="s : ${rows}">
+      <span th:replace="~{directory/avatar :: profile('student', ${s.id}, ${s.fullName}, ${s.code == 'MAM-PARENT-DEMO'})}"></span>
+      <a th:href="@{/students(edit=${s.id})}" th:text="|${s.code} · ${s.fullName}|"></a>
+      <a th:href="@{/admin/finance#receipts(student=${s.code})}"
+         th:aria-label="|Học phí của ${s.fullName} · ${s.code}|">Xem học phí</a>
+    </li>
+  </ul>
+</section>
+</main></body></html>

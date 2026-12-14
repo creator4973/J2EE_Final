@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Không thực hiện được thao tác')}"></head>
+<body>
+<header th:replace="~{shared :: header('teaching')}"></header>
+<main>
+  <h1>Không thực hiện được thao tác</h1>
+  <p role="alert" class="error" th:text="${problem}"></p>
+  <a th:href="@{/teaching}">Về lịch học</a>
+</main>
+</body>
+</html>

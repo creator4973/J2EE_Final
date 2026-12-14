@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Duyệt đăng nhập bằng Google')}"></head>
+<body>
+<header th:replace="~{shared :: header('staff')}"></header>
+<main class="wrap">
+  <a th:href="@{/admin/staff}">← Nhân sự và phân công</a>
+  <h1>Duyệt đăng nhập bằng Google</h1>
+  <p>Đối chiếu địa chỉ email với nhân viên trước khi duyệt. Người đăng nhập sẽ có đúng quyền của tài khoản được chọn.</p>
+  <p role="status" th:if="${success}" th:text="${success}"></p>
+  <p role="alert" th:if="${error}" th:text="${error}"></p>
+  <p th:if="${entries.isEmpty()}">Chưa có yêu cầu đăng nhập bằng Google.</p>
+  <section class="card" th:each="e : ${entries}">
+    <h2 th:text="${e.email}" style="overflow-wrap:anywhere"></h2>
+    <th:block th:if="${e.username == null}">
+      <p>Chờ duyệt</p>
+      <p th:if="${available.isEmpty()}">Chưa có tài khoản phù hợp. <a th:href="@{/admin/staff}">Tạo tài khoản nhân viên</a></p>
+      <form th:unless="${available.isEmpty()}" th:action="@{/admin/staff/google/{id}/approve(id=${e.id})}" method="post">
+        <label>Nhân viên
+          <select name="username" required>
+            <option value="">Chọn tài khoản</option>
+            <option th:each="a : ${available}" th:value="${a.username}"
+              th:text="|${a.displayName} (${a.username}) · ${a.role == 'ADMIN' ? 'Quản trị viên' : (a.role == 'TEACHER' ? 'Giáo viên' : 'Trợ giảng')}|"></option>
+          </select>
+        </label>
+        <button type="submit">Duyệt đăng nhập</button>
+      </form>
+    </th:block>
+    <p th:if="${e.username != null}" th:text="|Đã liên kết: ${e.displayName} (${e.username}) · ${e.role == 'ADMIN' ? 'Quản trị viên' : (e.role == 'TEACHER' ? 'Giáo viên' : 'Trợ giảng')}|"></p>
+    <form th:action="@{/admin/staff/google/{id}/revoke(id=${e.id})}" method="post">
+      <button type="submit" th:text="${e.username == null ? 'Từ chối yêu cầu' : 'Thu hồi quyền đăng nhập bằng Google'}"></button>
+    </form>
+  </section>
+</main></body></html>

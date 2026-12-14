@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title th:text="${pending ? 'Đang chờ duyệt · Mầm' : 'Chưa thể đăng nhập · Mầm'}">Mầm</title>
+  <link rel="stylesheet" th:href="@{/center.css}">
+  <style>
+    body { min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:24px 16px;
+      background:radial-gradient(ellipse at 18% 12%,#e4efdb,transparent 55%),#faf8ef; color:#254c3b }
+    main { width:min(100%,460px); padding:clamp(22px,6vw,42px); text-align:center; border-radius:28px;
+      border:1px solid #dce2d1; background:#fffef9; box-shadow:0 16px 52px #193b2710 }
+    .mark { display:flex; align-items:center; justify-content:center; gap:8px; font-size:20px; font-weight:750 }
+    .symbol { display:block; margin:26px auto 17px; padding:17px; width:74px; height:74px;
+      background:#ffedca; border-radius:24px; color:#834617 }
+    h1 { margin-bottom:12px; font-size:clamp(24px,6vw,30px); text-wrap:balance }
+    p { margin:0; color:#475f52; text-wrap:pretty }
+    .hint { margin:20px 0 24px; padding:16px; border-radius:14px; background:#edf3e7;
+      text-align:left; color:#274f3a; font-size:15px }
+    a { display:block; min-height:46px; padding:11px; font-weight:650; color:#254c3b; text-underline-offset:4px }
+    .choose { margin-bottom:5px; border-radius:14px; background:#245640; color:white; text-decoration:none }
+    .choose:hover { background:#183e2c }
+    a:focus-visible { outline:3px solid #9b5419; outline-offset:3px }
+  </style>
+</head>
+<body>
+<main>
+  <div class="mark">
+    <svg aria-hidden="true" width="25" height="25" viewBox="0 0 28 28" fill="currentColor">
+      <path d="M13 25v-5C6 19 3 15 3 9c6 0 10 3 11 8C15 8 18 4 26 4c0 7-4 11-10 12v9z"/>
+    </svg>
+    Mầm
+  </div>
+  <svg class="symbol" aria-hidden="true" viewBox="0 0 32 32" fill="none"
+       stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <g th:if="${pending}"><circle cx="16" cy="16" r="13"/><path d="M16 8v8l5 3"/></g>
+    <g th:unless="${pending}"><rect x="5" y="13" width="22" height="15" rx="4"/>
+      <path d="M10 13V9a6 6 0 0 1 12 0v4M16 19v3"/></g>
+  </svg>
+  <th:block th:if="${pending}">
+    <h1>Đang chờ duyệt</h1>
+    <p>Trung tâm đã nhận được yêu cầu đăng nhập bằng Google của bạn.</p>
+    <p class="hint">Sau khi quản trị viên duyệt, hãy đăng nhập lại bằng chính tài khoản Google vừa chọn.</p>
+  </th:block>
+  <th:block th:unless="${pending}">
+    <h1>Chưa thể đăng nhập</h1>
+    <p>Bạn chưa thể vào Mầm bằng tài khoản Google vừa chọn.</p>
+    <p class="hint">Hãy thử lại với tài khoản bạn đã đăng ký tại trung tâm. Nếu vẫn chưa vào được, hãy liên hệ quản trị viên.</p>
+  </th:block>
+  <a class="choose" th:href="@{/oauth2/authorization/google}">Chọn tài khoản Google</a>
+  <a th:href="@{/login}">Quay lại trang đăng nhập</a>
+</main>
+</body>
+</html>

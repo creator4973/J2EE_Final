@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch học · Mầm</title>
+  <link rel="stylesheet" th:href="@{/center.css}">
+  <link rel="stylesheet" th:href="@{/teaching/mam/schedule.css}">
+  <script defer th:src="@{/teaching/mam/cover.js}"></script>
+</head>
+<body class="mam-calendar">
+<header th:replace="~{shared :: header('teaching')}"></header>
+<main>
+  <div class="mam-heading">
+    <div>
+      <span class="mam-eyebrow">Mầm · <time th:datetime="${today}" th:text="${#temporals.format(today, 'dd/MM/yyyy')}"></time></span>
+      <h1>Lịch học</h1>
+    </div>
+    <a class="button" th:if="${schedule.admin}" th:href="@{/admin/teaching}">Việc cần xử lý →</a>
+  </div>
+  <p class="mam-notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+  <details class="mam-block mam-create" th:unless="${schedule.groups.empty}" th:open="${schedule.lessons.empty}">
+    <summary>Tạo lịch học hằng tuần</summary>
+    <form class="mam-generate" method="post" th:action="@{/teaching/generate}">
+      <label>Lớp
+        <select name="classId" required>
+          <option value="" disabled selected>Chọn lớp</option>
+          <option th:each="c : ${schedule.groups}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+      </label>
+      <label th:if="${schedule.admin}">Giáo viên của lớp
+        <select name="teacher" required>
+          <option value="" disabled selected>Chọn giáo viên</option>
+          <option th:each="teacher : ${teachers}" th:value="${teacher.username}" th:attr="data-group=${teacher.classId}"
+                  th:text="|${teacher.displayName} · ${teacher.username}|"></option>
+        </select>
+      </label>
+      <label>Ngày học đầu tiên <input type="date" name="firstDate" th:value="${today}" required></label>
+      <label>Giờ bắt đầu <input type="time" name="startTime" required></label>
+      <label>Số tuần <input type="number" name="weeks" min="1" max="52" value="1" required></label>
+      <button type="submit">Tạo lịch</button>
+    </form>
+    <p class="muted" data-no-teachers hidden>Chưa có giáo viên cho lớp này. <a th:href="@{/admin/staff}">Phân công tại Nhân sự</a></p>
+    <p class="muted">Chọn 1 tuần để tạo một buổi. Các buổi đã có, kể cả buổi đã hủy, được giữ nguyên.</p>
+  </details>
+  <details class="mam-block" th:each="items, row : ${ {nextLessons, history} }" th:open="${row.first or nextLessons.empty}">
+    <summary>
+      <span th:text="${row.first ? 'Hôm nay và sắp tới' : 'Lịch sử và buổi đã hủy'}"></span>
+      <span class="mam-total" th:text="${items.size()}"></span>
+    </summary>
+    <p th:if="${items.empty}" class="muted" th:text="${row.first ? 'Chưa có buổi học sắp tới.' : 'Chưa có lịch sử buổi học.'}"></p>
+    <article class="mam-row" th:each="l : ${items}">
+      <div class="mam-time">
+        <strong th:text="${#temporals.format(l.startTime, 'HH:mm')}"></strong>
+        <time th:datetime="${l.lessonDate}" th:text="${l.lessonDate == today ? 'Hôm nay' : #temporals.format(l.lessonDate, 'dd/MM/yyyy')}"></time>
+      </div>
+      <div class="mam-request">
+        <a class="mam-name" th:href="@{/teaching/{id}(id=${l.id})}" th:text="${l.className}"></a>
+        <span th:if="${l.coverRole?.name() == 'SUBSTITUTE'}" th:text="|Dạy thay: ${l.coverUsername}|"></span>
+        <span th:unless="${l.coverRole?.name() == 'SUBSTITUTE'}" th:text="|Giáo viên: ${l.teacher}|"></span>
+        <span th:if="${l.coverRole?.name() == 'ASSISTANT'}" th:text="|Trợ giảng: ${l.coverUsername}|"></span>
+      </div>
+      <div class="mam-status">
+        <th:block th:if="${schedule.admin and l.waiting()}">
+          <th:block th:replace="~{teaching/cover :: picker(${l})}"></th:block>
+        </th:block>
+        <span th:unless="${schedule.admin and l.waiting()}" class="mam-badge"
+              th:classappend="${l.status == 'CANCELLED' ? 'mam-cancelled' : ''}" th:text="${l.label()}"></span>
+      </div>
+    </article>
+  </details>
+</main>
+</body>
+</html>

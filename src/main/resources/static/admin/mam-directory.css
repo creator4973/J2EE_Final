@@ -1,0 +1,70 @@
+/* Scoped to staff and directory views. */
+body.mam-staff-page, body:has(> main.mam-people) { background: #faf7ee; }
+main.mam-staff, main.mam-people {
+  color: #193e30;
+  padding-block: clamp(1.25rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+:is(.mam-staff, .mam-people) .mam-kicker {
+  margin: 0 0 .4rem;
+  color: #43664e;
+  font-size: .78rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+:is(.mam-staff, .mam-people) nav.actions { margin: 0 0 1.25rem; gap: .5rem; }
+:is(.mam-staff, .mam-people) a { color: #18553a; text-underline-offset: .18em; }
+:is(.mam-staff, .mam-people) nav.actions a, .mam-staff .mam-role {
+  background: #e1eddc;
+  padding: .45rem .85rem;
+  border-radius: 1.5rem;
+  font-weight: 650;
+  font-size: .92rem;
+}
+:is(.mam-staff, .mam-people) nav.actions a:hover { background: #cbe3c7; }
+:is(.mam-staff, .mam-people) .panel {
+  border: 1px solid #d6dfcc;
+  background: #fffefa;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border-radius: 1.1rem;
+  scroll-margin-top: 1rem;
+}
+.mam-staff #assign, .mam-people #link { background: #edf5e7; }
+:is(.mam-staff, .mam-people) .mam-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: end;
+}
+.mam-staff #assign .mam-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:is(.mam-staff, .mam-people) .mam-form > p { min-width: 0; margin: 0; }
+:is(.mam-staff, .mam-people) .mam-form > :is(.actions, [role="alert"]) { grid-column: 1 / -1; }
+:is(.mam-staff, .mam-people) [role="alert"] { color: #962f24; }
+:is(.mam-staff, .mam-people) .mam-form label { display: block; font-weight: 650; }
+:is(.mam-staff, .mam-people) .mam-form :is(input:not([type="checkbox"], [type="hidden"]), select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  margin-top: .375rem;
+  border: 1px solid #97ae9b;
+  background: #fff;
+  color: #193e30;
+  font-weight: 400;
+}
+:is(.mam-staff, .mam-people) :focus-visible { outline: 3px solid #39845a; outline-offset: 3px; }
+:is(.mam-staff, .mam-people) button { background: #164d34; padding-inline: 1.3rem; font-weight: 650; }
+:is(.mam-staff, .mam-people) button:hover { background: #103c28; }
+:is(.mam-staff, .mam-people) .mam-people-list { margin: 0; padding: 0; list-style: none; }
+:is(.mam-staff, .mam-people) .mam-person { padding-block: .85rem; gap: .9rem; }
+:is(.mam-staff, .mam-people) .mam-person + .mam-person { border-top: 1px solid #d6dfcc; }
+:is(.mam-staff, .mam-people) .mam-person :is(h3, ul) { margin: 0; padding: 0; }
+.mam-people .mam-person li { margin-top: .65rem; }
+.mam-staff .mam-role, .mam-people .mam-person.actions a:last-child { margin-inline-start: auto; }
+@media (max-width: 44rem) {
+  :is(.mam-staff, .mam-people) .mam-form, .mam-staff #assign .mam-form { grid-template-columns: minmax(0, 1fr); }
+  :is(.mam-staff, .mam-people) .mam-form button { width: 100%; }
+  :is(.mam-staff, .mam-people) .mam-person { gap: .6rem; }
+  .mam-staff .mam-role, .mam-people .mam-person.actions a:last-child { margin-inline-start: 0; }
+}

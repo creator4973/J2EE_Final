@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Thông báo')}"></head>
+<body>
+<th:block th:if="${admin}">
+  <header th:replace="~{shared :: header('notice')}"></header>
+</th:block>
+<main>
+  <a th:unless="${admin}" th:href="@{/staff}">Về trang giảng dạy</a>
+  <h1>Thông báo</h1>
+  <nav class="actions" aria-label="Chọn bảng thông báo">
+    <a th:if="${admin}" th:href="@{/notice}" th:attr="aria-current=${classId == null ? 'page' : null}">Toàn trung tâm</a>
+    <a th:each="c : ${classes}" th:href="@{/notice(classId=${c.id})}"
+       th:attr="aria-current=${c.id == classId ? 'page' : null}" th:text="${c.label}"></a>
+  </nav>
+  <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+  <p th:if="${notice}" class="notice" role="status" th:text="${notice}"></p>
+  <p th:if="${notices == null}">Chọn lớp để xem và đăng thông báo.</p>
+  <section th:if="${notices != null}" class="panel">
+    <h2 th:if="${classId == null}">Toàn trung tâm</h2>
+    <th:block th:each="c : ${classes}"><h2 th:if="${c.id == classId}" th:text="${c.label}"></h2></th:block>
+    <form method="post" th:action="@{/notice}">
+      <input th:if="${classId != null}" type="hidden" name="classId" th:value="${classId}">
+      <label for="notice-body">Thông báo mới</label>
+      <textarea id="notice-body" name="body" rows="3" maxlength="1000" required></textarea>
+      <button type="submit">Đăng thông báo</button>
+    </form>
+    <p th:if="${notices.empty}" class="muted">Chưa có thông báo trên bảng này.</p>
+    <article th:each="n : ${notices}">
+      <h3 th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}"></h3>
+      <p style="white-space: pre-wrap; overflow-wrap: anywhere" th:text="${n.body}"></p>
+      <details>
+        <summary>Sửa thông báo</summary>
+        <form method="post" th:action="@{/notice/{id}/edit(id=${n.id})}">
+          <input th:if="${classId != null}" type="hidden" name="classId" th:value="${classId}">
+          <label th:for="|edit-${n.id}|">Nội dung</label>
+          <textarea th:id="|edit-${n.id}|" name="body" rows="3" maxlength="1000" required th:text="${n.body}"></textarea>
+          <button type="submit">Lưu thay đổi</button>
+        </form>
+      </details>
+      <details>
+        <summary>Gỡ thông báo</summary>
+        <form method="post" th:action="@{/notice/{id}/delete(id=${n.id})}">
+          <input th:if="${classId != null}" type="hidden" name="classId" th:value="${classId}">
+          <p>Thông báo sẽ bị xóa khỏi bảng này.</p>
+          <button type="submit">Xác nhận gỡ</button>
+        </form>
+      </details>
+    </article>
+  </section>
+</main>
+</body>
+</html>

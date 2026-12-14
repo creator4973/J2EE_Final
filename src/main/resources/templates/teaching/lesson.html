@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Buổi học')}"></head>
+<body>
+<header th:replace="~{shared :: header('teaching')}"></header>
+<main th:with="l=${page.lesson},family=${!page.teacher and !page.lead and !page.assistant and !page.admin}">
+  <p><a th:href="@{/teaching}">Về lịch học</a></p>
+  <h1 th:text="|${l.className} · ${#temporals.format(l.lessonDate, 'dd/MM/yyyy')} · ${l.startTime}|"></h1>
+  <p th:text="|Giáo viên: ${l.teacher} · ${l.label()}|"></p>
+  <p th:if="${l.coverUsername}" th:text="|${l.coverRole.name() == 'ASSISTANT' ? 'Trợ giảng' : 'Dạy thay'}: ${l.coverUsername}|"></p>
+  <section class="panel" id="attendance">
+    <h2 th:text="|Điểm danh · ${page.roster.size()} học viên|">Điểm danh</h2>
+    <p th:if="${attendanceNotice}" role="status" class="notice" th:text="${attendanceNotice}"></p>
+    <div th:unless="${l.status == 'CANCELLED' or page.roster.empty}">
+      <div class="actions" aria-label="Tổng hợp điểm danh">
+        <strong class="notice" th:text="|Có mặt (${page.count('PRESENT')})|"></strong>
+        <span th:text="|Đến muộn (${page.count('LATE')})|"></span>
+        <span th:text="|Vắng mặt (${page.count('ABSENT')})|"></span>
+        <span th:text="|Nghỉ có phép (${page.count('EXCUSED')})|"></span>
+        <span th:if="${page.pendingLeave()}" th:text="|Chờ duyệt (${page.count('PENDING')})|"></span>
+        <span th:if="${page.count('REJECTED') > 0}" th:text="|Đơn bị từ chối (${page.count('REJECTED')})|"></span>
+        <strong th:text="|Chưa điểm danh (${page.count(null)})|"></strong>
+      </div>
+      <form th:if="${l.open() and (page.lead or page.assistant) and page.count(null) > 0}"
+            method="post" th:action="@{/teaching/{id}/attendance/present(id=${l.id})}">
+        <p class="muted">Chỉ áp dụng cho học viên chưa điểm danh. Các đơn nghỉ và trạng thái đã ghi được giữ nguyên.</p>
+        <p><button th:text="|Ghi có mặt cho ${page.count(null)} học viên chưa điểm danh|"></button></p>
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Học viên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          <tr th:each="m : ${page.roster}">
+            <th scope="row" th:text="${m.fullName}"></th>
+            <td>
+              <span th:if="${l.status == 'CANCELLED'}">Buổi học đã hủy</span>
+              <span th:unless="${l.status == 'CANCELLED'}" th:switch="${m.mark}">
+                <span th:case="'PRESENT'">Có mặt</span>
+                <span th:case="'LATE'">Đến muộn</span>
+                <span th:case="'ABSENT'">Vắng mặt</span>
+                <span th:case="'PENDING'">Chờ duyệt nghỉ</span>
+                <span th:case="'EXCUSED'">Nghỉ có phép</span>
+                <span th:case="'REJECTED'">Đã từ chối yêu cầu xin nghỉ</span>
+                <span th:case="*">Chưa điểm danh</span>
+              </span>
+              <p th:if="${m.leaveReason != null and (page.teacher or family)}" th:text="${m.leaveReason}"></p>
+            </td>
+            <td>
+              <form th:if="${l.open() and (page.lead or page.assistant) and m.mark != 'PENDING' and m.mark != 'EXCUSED'}"
+                    method="post" class="actions" th:aria-label="|Điểm danh cho ${m.fullName}|" th:action="@{/teaching/{id}/attendance(id=${l.id})}">
+                <input type="hidden" name="enrollmentId" th:value="${m.enrollmentId}">
+                <button name="mark" value="PRESENT" th:attr="aria-pressed=${m.mark == 'PRESENT'}">Có mặt</button>
+                <button name="mark" value="LATE" th:attr="aria-pressed=${m.mark == 'LATE'}">Đến muộn</button>
+                <button name="mark" value="ABSENT" th:attr="aria-pressed=${m.mark == 'ABSENT'}">Vắng mặt</button>
+              </form>
+              <form th:if="${l.open() and (page.admin or page.teacher) and m.mark == null and !page.callers.get(m.enrollmentId).empty}" method="post" class="actions"
+                    th:action="@{/teaching/{id}/leave(id=${l.id})}">
+                <input type="hidden" name="enrollmentId" th:value="${m.enrollmentId}">
+                <label>Phụ huynh gọi xin nghỉ
+                  <select name="guardianId" required>
+                    <option value="">Chọn phụ huynh</option>
+                    <option th:each="caller : ${page.callers.get(m.enrollmentId)}" th:value="${caller.id}" th:text="${caller.name}"></option>
+                  </select>
+                </label>
+                <label>Lý do xin nghỉ <input name="reason" maxlength="300" required></label>
+                <button>Ghi nhận yêu cầu xin nghỉ</button>
+              </form>
+              <form th:if="${l.open() and page.teacher and m.mark == 'PENDING'}" method="post" class="actions"
+                    th:action="@{/teaching/{id}/decide-leave(id=${l.id})}">
+                <input type="hidden" name="enrollmentId" th:value="${m.enrollmentId}">
+                <button name="approved" value="true">Duyệt yêu cầu</button>
+                <button name="approved" value="false">Từ chối yêu cầu</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${page.roster.empty}"><td colspan="3">Chưa có học viên nào ghi danh cho buổi học này.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel" th:unless="${l.status == 'CANCELLED'}">
+    <h2>Bài tập</h2>
+    <form th:if="${page.lead}" method="post" class="actions" th:action="@{/teaching/{id}/homework(id=${l.id})}">
+      <label>Nội dung <input name="title" maxlength="160" required></label>
+      <label>Hạn nộp <input name="dueDate" type="date" th:min="${l.lessonDate}" required></label>
+      <button>Giao bài tập</button>
+    </form>
+    <p class="muted" th:if="${page.tasks.empty}">Chưa có bài tập.</p>
+    <article th:each="task : ${page.tasks}">
+      <h3 th:text="${task.title}"></h3>
+      <p th:text="|Hạn nộp: ${#temporals.format(task.dueDate, 'dd/MM/yyyy')}|"></p>
+      <div class="actions" th:each="m : ${page.roster}" th:with="done=${page.finished(task.id, m.enrollmentId)}">
+        <span th:text="${m.fullName}"></span>
+        <span th:if="${done}" class="notice">Đã hoàn thành</span>
+        <span th:unless="${done}" class="muted">Chưa hoàn thành</span>
+        <form th:if="${!done and (family or page.lead)}" method="post"
+              th:action="@{/teaching/{id}/homework/{task}/done(id=${l.id},task=${task.id})}">
+          <input type="hidden" name="enrollmentId" th:value="${m.enrollmentId}">
+          <button>Đánh dấu đã hoàn thành</button>
+        </form>
+      </div>
+    </article>
+  </section>
+  <section class="panel" th:if="${l.open() and (page.teacher or page.lead or page.admin)}">
+    <h2>Quản lý buổi học</h2>
+    <p th:if="${l.waiting()}">Đang chờ quản trị viên xử lý yêu cầu hỗ trợ.</p>
+    <p th:if="${l.coverRole?.name() == 'REJECTED'}">Yêu cầu hỗ trợ đã bị từ chối.</p>
+    <form th:if="${page.teacher and l.coverReason == null}" method="post" class="actions"
+          th:action="@{/teaching/{id}/cover(id=${l.id})}">
+      <label>Lý do cần hỗ trợ khẩn cấp <input name="reason" maxlength="300" required></label>
+      <button>Yêu cầu dạy thay hoặc trợ giảng</button>
+    </form>
+    <hr>
+    <p th:if="${page.pendingLeave()}">Cần giáo viên phụ trách duyệt hoặc từ chối đơn nghỉ trước khi hoàn thành.</p>
+    <p class="muted" th:if="${page.lead and !l.waiting() and !page.pendingLeave()}">Hãy kiểm tra điểm danh trước khi hoàn thành. Sau đó, bạn không thể sửa điểm danh.</p>
+    <div class="actions">
+      <form th:if="${page.lead and !l.waiting() and !page.pendingLeave()}" method="post" th:action="@{/teaching/{id}/complete(id=${l.id})}">
+        <button>Hoàn thành buổi học</button>
+      </form>
+      <form th:if="${page.teacher or page.admin}" method="post" th:action="@{/teaching/{id}/cancel(id=${l.id})}">
+        <button>Hủy buổi học này</button>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

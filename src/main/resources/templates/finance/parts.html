@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="money(value)" th:text="|${#numbers.formatInteger(value, 1, 'POINT')} ₫|"></span>
+
+<time th:fragment="day(value)" th:datetime="${value}" th:text="${#temporals.format(value, 'dd/MM/yyyy')}"></time>
+
+<span th:fragment="mode(code)" th:switch="${code}">
+  <span th:case="'COURSE'">Trọn khóa</span>
+  <span th:case="'MONTH'">Theo tháng</span>
+  <span th:case="'LESSON'">Theo buổi 1:1</span>
+  <span th:case="*" class="muted">Chưa đặt mức thu</span>
+</span>
+
+<div th:fragment="debt(label, value)">
+  <span th:text="${label}"></span>
+  <strong style="font-size:1.3rem; overflow-wrap:anywhere">
+    <span th:replace="~{finance/parts :: money(${value})}"></span>
+  </strong>
+</div>
+
+<label th:fragment="amount(label, value, limit)">
+  <span th:text="${label}"></span>
+  <input type="number" name="amount" inputmode="numeric" min="1" th:max="${limit}" step="1"
+         th:value="${value}" style="width:12rem" required>
+</label>
+
+<div th:fragment="payment(url, item, title)">
+  <span th:if="${item.paidDate != null}" class="notice">
+    Đã thanh toán ngày <time th:replace="~{finance/parts :: day(${item.paidDate})}"></time>
+  </span>
+  <details th:if="${item.paidDate == null}">
+    <summary th:aria-label="|Ghi nhận thanh toán • ${title}|" style="cursor:pointer; color:#0a6464">Chưa thanh toán · Ghi nhận thanh toán</summary>
+    <form class="actions" th:action="${url}" method="post" th:aria-label="${title}">
+      <label>Ngày thanh toán
+        <input type="date" name="date" th:value="${today}" th:min="${item.date}" th:max="${today}" required>
+      </label>
+      <button type="submit">Xác nhận thanh toán</button>
+    </form>
+  </details>
+</div>
+</body>
+</html>

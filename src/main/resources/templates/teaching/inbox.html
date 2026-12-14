@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Việc cần xử lý · Mầm</title>
+  <link rel="stylesheet" th:href="@{/center.css}">
+  <link rel="stylesheet" th:href="@{/teaching/mam/schedule.css}">
+  <script defer th:src="@{/teaching/mam/cover.js}"></script>
+</head>
+<body class="mam-calendar">
+<header th:replace="~{shared :: header('teaching')}"></header>
+<main>
+  <div class="mam-heading">
+    <div>
+      <span class="mam-eyebrow">Mầm · Lịch học</span>
+      <h1>Việc cần xử lý</h1>
+    </div>
+    <a th:href="@{/teaching}">Về lịch học</a>
+  </div>
+  <p class="mam-notice" role="status" th:if="${notice}">
+    <span th:text="${notice}"></span>
+    <a th:if="${handledLesson}" th:href="@{/teaching/{id}(id=${handledLesson})}">Xem buổi học</a>
+  </p>
+  <section class="mam-block">
+    <h2>Yêu cầu dạy thay và trợ giảng <span class="mam-total" th:text="${requests.size()}"></span></h2>
+    <p class="muted" th:if="${requests.empty}">Chưa có yêu cầu dạy thay hoặc trợ giảng nào cần xử lý.</p>
+    <article class="mam-row" th:each="l : ${requests}">
+      <div class="mam-time">
+        <strong th:text="${#temporals.format(l.startTime, 'HH:mm')}"></strong>
+        <time th:datetime="${l.lessonDate}" th:text="${#temporals.format(l.lessonDate, 'dd/MM/yyyy')}"></time>
+      </div>
+      <div class="mam-request">
+        <a class="mam-name" th:href="@{/teaching/{id}(id=${l.id})}" th:text="${l.className}"></a>
+        <span class="muted" th:text="|Giáo viên: ${l.teacher}|"></span>
+        <p th:text="${l.coverReason}"></p>
+      </div>
+      <th:block th:replace="~{teaching/cover :: picker(${l})}"></th:block>
+    </article>
+  </section>
+</main>
+</body>
+</html>

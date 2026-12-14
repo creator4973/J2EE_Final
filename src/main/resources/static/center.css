@@ -1,0 +1,30 @@
+* { box-sizing: border-box }
+body { margin:0; background:#f6f7f9; color:#182d38; font:16px/1.55 "Segoe UI",Arial,sans-serif }
+.bar,main { width:min(1120px,92%); margin:auto }
+header { background:#123a43; color:white }
+.bar,nav,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+.bar { padding:18px 0; gap:26px }
+.brand { font-weight:750; font-size:21px }
+header a { color:inherit; text-decoration:none }
+nav a { border-radius:8px; padding:7px 10px }
+.current,nav a:hover { background:#28616a }
+main { padding:24px 0 48px }
+h1,h2 { line-height:1.25; margin:0 0 18px }
+h1 { font-size:clamp(25px,4vw,34px) }
+h2 { font-size:21px }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+.panel,.stats div { padding:20px; background:white; border:1px solid #dce2e6; border-radius:14px; margin-bottom:18px }
+.stats strong { display:block; font-size:30px; color:#11655f }
+.table-wrap { overflow:auto }
+table { width:100%; border-collapse:collapse; text-align:left }
+th,td { padding:12px; border-bottom:1px solid #e1e7eb; overflow-wrap:anywhere }
+th { background:#f2f6f7; font-size:14px }
+a { color:#0a6464 }
+label { font-weight:600 }
+input,select,textarea,button,.button { padding:10px 14px; max-width:100%; font:inherit; border-radius:8px; border:1px solid #91a4ac }
+button,.button { display:inline-block; background:#106963; color:white; cursor:pointer; text-decoration:none; border-color:transparent }
+button:hover,.button:hover { background:#0a514c }
+.error { color:#ab2929 }
+.notice { color:#106056 }
+.muted { color:#506271 }
+@media(max-width:660px) { .bar,nav {gap:5px} .panel,.stats div {padding:12px} .stats {gap:6px;font-size:14px} th,td {padding:8px} }

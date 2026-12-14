@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Tài chính')}"></head>
+<body>
+<header th:replace="~{shared :: header('finance')}"></header>
+<main id="finance" style="font-variant-numeric:tabular-nums"
+      th:with="maxAmount='999999999999999',
+               selectedCode=${param.student == null ? '' : param.student[0]},
+               visiblePlans=${selectedCode == '' ? plans : plans.?[studentCode == #vars.selectedCode]},
+               visibleCharges=${selectedCode == '' ? charges : charges.?[studentCode == #vars.selectedCode]},
+               visibleReceipts=${selectedCode == '' ? receipts : receipts.?[studentCode == #vars.selectedCode]}">
+  <h1>Tài chính</h1>
+  <p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <div class="actions" role="navigation" aria-label="Tài chính" style="margin-bottom:18px">
+    <a href="#tuition">Mức học phí</a>
+    <a href="#receipts">Học phí từng học viên</a>
+    <a href="#wages">Thù lao giáo viên</a>
+    <a href="#expenses">Chi phí khác</a>
+  </div>
+
+  <section class="panel">
+    <h2 th:text="${#strings.isEmpty(month) ? 'Thu chi toàn kỳ' : 'Thu chi tháng ' + month.substring(5) + '/' + month.substring(0, 4)}"></h2>
+    <form class="actions" th:action="@{/admin/finance}" method="get">
+      <input th:if="${selectedCode != ''}" type="hidden" name="student" th:value="${selectedCode}">
+      <label>Tháng báo cáo <input type="month" name="month" th:value="${month}"></label>
+      <button type="submit">Xem báo cáo</button>
+      <a th:href="@{/admin/finance(month='',student=${selectedCode})}">Tất cả các tháng</a>
+    </form>
+    <p class="muted">Bộ lọc tháng chỉ áp dụng cho báo cáo thu chi. Công nợ và các sổ bên dưới tính trên mọi kỳ.</p>
+    <div class="table-wrap">
+      <table aria-label="Các khoản phát sinh và dòng tiền" style="min-width:30rem; text-align:right">
+        <thead><tr><th style="text-align:left">Khoản mục</th><th>Phát sinh</th><th>Thực thu</th><th>Thực chi</th></tr></thead>
+        <tbody>
+        <tr>
+          <td style="text-align:left">Học phí đã lập</td>
+          <td><span th:replace="~{finance/parts :: money(${stats.billed})}"></span></td>
+          <td><span th:replace="~{finance/parts :: money(${stats.collected})}"></span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td style="text-align:left">Thù lao giáo viên</td>
+          <td><span th:replace="~{finance/parts :: money(${stats.earned})}"></span></td>
+          <td>—</td>
+          <td><span th:replace="~{finance/parts :: money(${stats.wagesPaid})}"></span></td>
+        </tr>
+        <tr>
+          <td style="text-align:left">Chi phí khác</td>
+          <td><span th:replace="~{finance/parts :: money(${stats.incurred})}"></span></td>
+          <td>—</td>
+          <td><span th:replace="~{finance/parts :: money(${stats.expensesPaid})}"></span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="actions" style="justify-content:space-between; margin-top:16px">
+      <div>Tổng chi phí phát sinh
+        <strong><span th:replace="~{finance/parts :: money(${stats.costs})}"></span></strong>
+      </div>
+      <div>Dòng tiền thuần (thực thu − thực chi)
+        <strong th:class="${stats.cashFlow lt 0 ? 'error' : 'notice'}">
+          <span th:replace="~{finance/parts :: money(${stats.cashFlow})}"></span>
+        </strong>
+      </div>
+    </div>
+  </section>
+
+  <h2>Công nợ hiện tại (tất cả các kỳ)</h2>
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))">
+    <div th:replace="~{finance/parts :: debt('Học phí còn phải thu', ${stats.outstanding})}"></div>
+    <div th:replace="~{finance/parts :: debt('Thù lao chưa trả', ${stats.unpaidWages})}"></div>
+    <div th:replace="~{finance/parts :: debt('Chi phí khác chưa trả', ${stats.unpaidExpenses})}"></div>
+  </div>
+
+  <section class="panel" id="tuition">
+    <h2>Mức học phí theo lượt ghi danh</h2>
+    <p class="muted">Đặt mức thu rồi lập học phí một lần cho cả khóa hoặc cho từng tháng theo ngày đã chọn.
+      Học phí theo buổi 1:1 tự phát sinh khi buổi học hoàn thành. Thay đổi mức thu chỉ áp dụng cho khoản mới.</p>
+    <p th:if="${selectedCode != ''}">Mã học viên <strong th:text="${selectedCode}"></strong> · <a href="#receipts">Đổi học viên</a></p>
+    <p th:if="${visiblePlans.empty}">Chưa có lượt ghi danh phù hợp.</p>
+    <div class="table-wrap" th:unless="${visiblePlans.empty}">
+      <table aria-label="Mức học phí theo lượt ghi danh" style="min-width:42rem">
+        <thead><tr><th>Học viên</th><th>Lớp</th><th>Mức thu</th><th>Lập học phí</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${visiblePlans}">
+          <td><span th:text="${p.studentName}"></span><br><small class="muted" th:text="${p.studentCode}"></small></td>
+          <td><span th:text="${p.className}"></span><br><small class="muted" th:text="${p.classCode}"></small></td>
+          <td>
+            <span th:replace="~{finance/parts :: mode(${p.mode})}"></span>
+            <strong th:if="${p.amount != null}"><span th:replace="~{finance/parts :: money(${p.amount})}"></span></strong>
+            <details>
+              <summary style="cursor:pointer; color:#0a6464" th:text="${p.mode == null ? 'Đặt mức thu' : 'Thay đổi'}"></summary>
+              <form class="actions" th:action="@{/admin/finance/plans}" method="post"
+                    th:aria-label="|Đặt học phí của ${p.studentCode} lớp ${p.classCode}|">
+                <input type="hidden" name="enrollmentId" th:value="${p.enrollmentId}">
+                <label>Cách tính
+                  <select name="mode" required>
+                    <option value="" th:selected="${p.mode == null}">Chọn cách tính</option>
+                    <option value="COURSE" th:selected="${p.mode == 'COURSE'}">Trọn khóa</option>
+                    <option value="MONTH" th:selected="${p.mode == 'MONTH'}">Theo tháng</option>
+                    <option value="LESSON" th:selected="${p.mode == 'LESSON'}">Theo buổi 1:1</option>
+                  </select>
+                </label>
+                <label th:replace="~{finance/parts :: amount('Học phí (₫)', ${p.amount}, ${maxAmount})}"></label>
+                <button type="submit">Lưu mức thu</button>
+              </form>
+            </details>
+          </td>
+          <td>
+            <form th:if="${p.mode == 'COURSE' or p.mode == 'MONTH'}" class="actions"
+                  th:action="@{/admin/finance/charges}" method="post"
+                  th:aria-label="|Lập học phí của ${p.studentCode} lớp ${p.classCode}|">
+              <input type="hidden" name="enrollmentId" th:value="${p.enrollmentId}">
+              <input type="hidden" name="mode" th:value="${p.mode}">
+              <input type="hidden" name="amount" th:value="${p.amount}">
+              <label>Ngày lập khoản học phí <input type="date" name="date" th:value="${today}" required></label>
+              <button type="submit">Lập học phí</button>
+            </form>
+            <span class="muted" th:if="${p.mode == 'LESSON'}">Tự động theo buổi</span>
+            <span class="muted" th:if="${p.mode == null}">Chưa đặt mức học phí</span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="receipts">
+    <h2>Học phí từng học viên</h2>
+    <form class="actions" th:action="@{/admin/finance#receipts}" method="get">
+      <input type="hidden" name="month" th:value="${month}">
+      <label>Học viên
+        <select name="student">
+          <option value="">Tất cả học viên</option>
+          <option th:if="${selectedCode != '' and visiblePlans.empty}" selected th:value="${selectedCode}"
+                  th:text="|${selectedCode} · Chưa có ghi danh|"></option>
+          <option th:each="code : ${#sets.toSet(plans.![studentCode])}"
+                  th:with="child=${plans.^[studentCode == #vars.code]}"
+                  th:value="${code}" th:selected="${code == selectedCode}" th:text="|${child.studentName} · ${code}|"></option>
+        </select>
+      </label>
+      <button type="submit">Xem học phí</button>
+      <a th:if="${selectedCode != ''}" th:href="@{/admin/finance#receipts(month=${month})}">Xóa bộ lọc</a>
+    </form>
+    <p class="muted">Lọc theo mã học viên cho tất cả các lớp và kỳ thu. Báo cáo thu chi và công nợ ở đầu trang vẫn tính cho toàn trung tâm.</p>
+    <div th:if="${selectedCode != '' and !visibleCharges.empty}" class="stats"
+         style="grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))">
+      <div th:replace="~{finance/parts :: debt('Tổng học phí', ${#aggregates.sum(visibleCharges.![amount])})}"></div>
+      <div th:replace="~{finance/parts :: debt('Đã thu', ${#aggregates.sum(visibleCharges.![paid])})}"></div>
+      <div th:replace="~{finance/parts :: debt('Còn phải thu', ${#aggregates.sum(visibleCharges.![balance])})}"></div>
+    </div>
+    <p th:if="${visibleCharges.empty}">Chưa có khoản học phí nào.</p>
+    <div th:unless="${visibleCharges.empty}" class="table-wrap">
+      <table aria-label="Số dư theo từng khoản học phí" style="min-width:50rem">
+        <thead><tr><th>Khoản học phí</th><th>Học viên · Lớp</th><th>Học phí</th><th>Đã thu</th><th>Còn phải thu</th><th>Phiếu thu</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${visibleCharges}">
+          <td>
+            <strong th:text="|#${c.id}|"></strong> <time th:replace="~{finance/parts :: day(${c.date})}"></time><br>
+            <small class="muted"><span th:replace="~{finance/parts :: mode(${c.mode})}"></span>
+              <span th:if="${c.lessonId != null}" th:text="|· Buổi #${c.lessonId}|"></span>
+            </small>
+          </td>
+          <td><span th:text="${c.studentName}"></span><br>
+            <small class="muted" th:text="|${c.studentCode} · ${c.classCode}|"></small>
+          </td>
+          <td><span th:replace="~{finance/parts :: money(${c.amount})}"></span></td>
+          <td><span th:replace="~{finance/parts :: money(${c.paid})}"></span></td>
+          <td><strong><span th:replace="~{finance/parts :: money(${c.balance})}"></span></strong></td>
+          <td>
+            <span th:if="${c.balance == 0}" class="notice">Đã thu đủ</span>
+            <span th:if="${c.balance > 0 and c.date.isAfter(today)}" class="muted">Chưa thể thu trước ngày lập khoản học phí</span>
+            <details th:if="${c.balance > 0 and !c.date.isAfter(today)}">
+              <summary style="cursor:pointer; color:#0a6464">Lập phiếu thu</summary>
+              <form class="actions" th:action="@{/admin/finance/receipts}" method="post"
+                    th:aria-label="|Thu học phí khoản #${c.id} của ${c.studentCode}|">
+                <input type="hidden" name="chargeId" th:value="${c.id}">
+                <input type="hidden" name="requestId" th:value="${c.requestId}">
+                <label>Ngày thu <input type="date" name="date" th:value="${today}" th:min="${c.date}" th:max="${today}" required></label>
+                <label th:replace="~{finance/parts :: amount('Số tiền thu (₫)', ${null}, ${c.balance})}"></label>
+                <button type="submit">Lưu phiếu thu</button>
+              </form>
+            </details>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <details style="margin-top:16px">
+      <summary style="cursor:pointer" th:text="|Lịch sử phiếu thu (${visibleReceipts.size()})|"></summary>
+      <p th:if="${visibleReceipts.empty}">Chưa có phiếu thu.</p>
+      <div th:unless="${visibleReceipts.empty}" class="table-wrap">
+        <table aria-label="Lịch sử phiếu thu" style="min-width:36rem">
+          <thead><tr><th>Phiếu thu</th><th>Ngày thu</th><th>Khoản học phí</th><th>Học viên</th><th>Số tiền trên phiếu</th></tr></thead>
+          <tbody>
+          <tr th:each="r : ${visibleReceipts}">
+            <td th:text="|#${r.id}|"></td>
+            <td><time th:replace="~{finance/parts :: day(${r.date})}"></time></td>
+            <td th:text="|#${r.chargeId}|"></td>
+            <td th:text="|${r.studentName} · ${r.studentCode}|"></td>
+            <td><span th:replace="~{finance/parts :: money(${r.amount})}"></span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" id="wages">
+    <h2>Thù lao giáo viên</h2>
+    <p class="muted">Đặt mức thù lao cho người trực tiếp dạy, kể cả giáo viên dạy thay.
+      Mức mới chỉ áp dụng cho buổi hoàn thành sau khi lưu.</p>
+    <form class="actions" th:action="@{/admin/finance/rates}" method="post">
+      <label>Tên đăng nhập giáo viên <input type="text" name="teacher" maxlength="100" required></label>
+      <label th:replace="~{finance/parts :: amount('Thù lao mỗi buổi (₫)', ${null}, ${maxAmount})}"></label>
+      <button type="submit">Lưu mức thù lao</button>
+    </form>
+    <details style="margin:16px 0">
+      <summary style="cursor:pointer" th:text="|Mức thù lao hiện tại (${rates.size()})|"></summary>
+      <p th:if="${rates.empty}">Chưa đặt mức thù lao cho giáo viên.</p>
+      <div th:unless="${rates.empty}" class="table-wrap">
+        <table aria-label="Mức thù lao hiện tại">
+          <thead><tr><th>Tên đăng nhập giáo viên</th><th>Thù lao mỗi buổi</th></tr></thead>
+          <tbody>
+          <tr th:each="r : ${rates}">
+            <td th:text="${r.teacher}"></td>
+            <td><span th:replace="~{finance/parts :: money(${r.amount})}"></span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <h3>Thù lao theo buổi đã dạy</h3>
+    <p th:if="${wages.empty}">Chưa phát sinh thù lao.</p>
+    <div th:unless="${wages.empty}" class="table-wrap">
+      <table aria-label="Thù lao theo buổi đã dạy" style="min-width:42rem">
+        <thead><tr><th>Buổi</th><th>Ngày dạy</th><th>Lớp</th><th>Giáo viên thực dạy</th><th>Thù lao</th><th>Thanh toán</th></tr></thead>
+        <tbody>
+        <tr th:each="w : ${wages}">
+          <td th:text="|#${w.lessonId}|"></td>
+          <td><time th:replace="~{finance/parts :: day(${w.date})}"></time></td>
+          <td th:text="${w.classCode}"></td>
+          <td th:text="${w.teacher}"></td>
+          <td><span th:replace="~{finance/parts :: money(${w.amount})}"></span></td>
+          <td><div th:replace="~{finance/parts :: payment(@{/admin/finance/wages/{id}/pay(id=${w.lessonId})}, ${w}, |Thù lao buổi #${w.lessonId}|)}"></div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="expenses">
+    <h2>Chi phí khác</h2>
+    <p class="muted">Ghi nhận chi phí khi phát sinh. Khi đã trả tiền, chọn “Ghi nhận thanh toán” để lưu ngày thực trả.</p>
+    <form class="actions" th:action="@{/admin/finance/expenses}" method="post">
+      <input type="hidden" name="requestId" th:value="${requestId}">
+      <label>Nội dung <input type="text" name="description" maxlength="200" required></label>
+      <label>Ngày phát sinh <input type="date" name="date" th:value="${today}" th:max="${today}" required></label>
+      <label th:replace="~{finance/parts :: amount('Số tiền (₫)', ${null}, ${maxAmount})}"></label>
+      <button type="submit">Ghi nhận chi phí</button>
+    </form>
+    <p th:if="${expenses.empty}">Chưa có chi phí khác.</p>
+    <div th:unless="${expenses.empty}" class="table-wrap" style="margin-top:16px">
+      <table aria-label="Chi phí khác" style="min-width:38rem">
+        <thead><tr><th>Mã</th><th>Ngày phát sinh</th><th>Nội dung</th><th>Số tiền</th><th>Thanh toán</th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${expenses}">
+          <td th:text="|#${e.id}|"></td>
+          <td><time th:replace="~{finance/parts :: day(${e.date})}"></time></td>
+          <td th:text="${e.description}"></td>
+          <td><span th:replace="~{finance/parts :: money(${e.amount})}"></span></td>
+          <td><div th:replace="~{finance/parts :: payment(@{/admin/finance/expenses/{id}/pay(id=${e.id})}, ${e}, |Khoản chi #${e.id}|)}"></div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <a href="#finance">Về đầu trang</a>
+</main>
+</body>
+</html>

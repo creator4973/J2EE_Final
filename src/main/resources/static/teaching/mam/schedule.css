@@ -1,0 +1,163 @@
+/* Shared Mầm palette for the dashboard, calendar and cover dialog. */
+:where(.mam-overview, .mam-calendar) {
+  --mam-canvas:#fcf8ec;
+  --mam-paper:#fffdf6;
+  --mam-ink:#183f32;
+  --mam-action:#20553d;
+  --mam-muted:#526558;
+  --mam-sage:#e1efd3;
+  --mam-line:#d9dfcc;
+  --mam-clay:#924627;
+  --mam-radius:26px;
+}
+.mam-calendar {
+  background:var(--mam-canvas);
+  color:var(--mam-ink);
+}
+.mam-calendar > header { background:#254c3b }
+:is(.mam-calendar, .mam-overview) > header .bar {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px;
+  padding:16px 0;
+}
+:is(.mam-calendar, .mam-overview) > header nav {
+  justify-content:center;
+  gap:4px;
+  font-size:.92rem;
+}
+:is(.mam-calendar, .mam-overview) > header nav a { padding:7px }
+:is(.mam-calendar, .mam-overview) > header button {
+  border-radius:30px;
+  background:transparent;
+  font-size:.92rem;
+  border:1px solid #8ca997;
+  padding:7px 14px;
+}
+:is(.mam-calendar, .mam-overview) > header button:hover { background:#3b6251 }
+@media(max-width:1080px) {
+  :is(.mam-calendar, .mam-overview) > header .bar { grid-template-columns:1fr auto }
+  :is(.mam-calendar, .mam-overview) > header nav { grid-column:1/-1; grid-row:2; justify-content:flex-start }
+}
+.mam-calendar header .current, .mam-calendar header a:hover { background:#3b6251 }
+.mam-calendar a:not(header a, .button) { color:#24573c; text-underline-offset:.22em }
+.mam-calendar main { padding-top:clamp(24px,3vw,44px) }
+.mam-heading, .mam-cover-top, .mam-confirm {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.mam-heading { flex-wrap:wrap; margin-bottom:24px }
+.mam-eyebrow { font-size:.9rem; font-weight:700; letter-spacing:.025em; color:#875027 }
+.mam-heading h1, .mam-cover h2 {
+  font:500 clamp(2.4rem,6vw,3.8rem)/1.1 Georgia, "Times New Roman", serif;
+  letter-spacing:-.03em;
+  margin:6px 0 0;
+}
+:where(.mam-calendar main) button, .mam-calendar main .button, .mam-pick, .mam-cover button {
+  background:var(--mam-action); color:#fff; font-weight:600; border-radius:30px; padding:10px 18px;
+}
+:where(.mam-calendar main) button:hover, .mam-calendar main .button:hover, .mam-pick:hover, .mam-cover button:hover { background:#3b6251 }
+.mam-block {
+  padding:clamp(16px,2.5vw,28px);
+  border:1px solid var(--mam-line);
+  border-radius:var(--mam-radius);
+  background:var(--mam-paper);
+  margin:0 0 18px;
+}
+.mam-block h2, .mam-block > summary { font-size:1.25rem; font-weight:650; margin:0 }
+.mam-block summary, .mam-cover summary { cursor:pointer }
+.mam-total, .mam-badge {
+  display:inline-block;
+  padding:4px 12px;
+  color:var(--mam-ink);
+  background:var(--mam-sage);
+  border-radius:99px;
+  font-size:.9rem;
+  font-weight:650;
+  vertical-align:middle;
+}
+.mam-total { margin-left:8px }
+.mam-notice, .mam-create { background:#e8f0de }
+.mam-notice { padding:14px 18px; border-radius:16px }
+.mam-notice a { margin-left:.8em }
+.mam-generate {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  align-items:end; gap:18px; margin-top:20px;
+}
+.mam-generate input, .mam-generate select, .mam-cover select {
+  display:block;
+  width:100%;
+  margin-top:5px;
+  background:#fffef9;
+  border-color:#b4c3ac;
+  border-radius:12px;
+  color:#254c3b;
+}
+.mam-generate button { justify-self:start }
+.mam-create p:last-child { margin-bottom:0 }
+.mam-row {
+  display:grid;
+  grid-template-columns:8rem minmax(0,1fr) auto;
+  gap:16px;
+  align-items:center;
+  padding:18px 0;
+  border-bottom:1px solid #e3e3d5;
+  overflow-wrap:anywhere;
+}
+.mam-row:last-child { border-bottom:0; padding-bottom:0 }
+.mam-time { font-variant-numeric:tabular-nums; border-right:1px solid #dce2d1 }
+.mam-time strong { display:block; font-size:1.2rem }
+.mam-time time, .mam-request span { display:block; font-size:.91rem; color:#556857 }
+.mam-name { font-weight:650; font-size:1.05rem }
+.mam-request p { margin:6px 0 0 }
+.mam-badge.mam-cancelled { color:#85402b; background:#f9e6d7 }
+.mam-cover {
+  width:min(94vw,32rem);
+  max-height:90dvh;
+  overflow:auto;
+  background:#fff9eb;
+  color:#254c3b;
+  text-align:left;
+  border:1px solid #ead7b8;
+  border-radius:26px;
+  padding:clamp(18px,4vw,30px);
+  box-shadow:0 24px 75px #1b322944;
+  overflow-wrap:anywhere;
+}
+.mam-cover::backdrop { background:rgba(26,48,39,.51); backdrop-filter:blur(3px) }
+.mam-cover h2 { font-size:clamp(1.75rem,4vw,2.15rem) }
+.mam-cover .mam-close, .mam-cover .mam-secondary {
+  background:transparent;
+  color:#254c3b;
+  border:1px solid #cbd2bc;
+}
+.mam-cover .mam-close { flex:none; width:42px; height:42px; font:24px/1 sans-serif; padding:0 }
+.mam-cover :is(.mam-close,.mam-secondary):hover { background:#e1ecd8; color:#254c3b }
+.mam-cover .mam-reject { background:#984426 }
+.mam-cover .mam-reject:hover { background:#76321c }
+.mam-cover .mam-date-card {
+  background:#f5ead3;
+  border-radius:16px;
+  padding:16px 18px;
+  margin:22px 0;
+}
+.mam-date-card strong, .mam-date-card time { display:block }
+.mam-date-card time { color:#8c462a; font-weight:650; font-variant-numeric:tabular-nums }
+.mam-date-card p { margin:6px 0 0 }
+.mam-cover select { margin-bottom:18px; font-weight:400 }
+.mam-confirm { justify-content:flex-end; flex-wrap:wrap }
+.mam-cover details { border-top:1px solid #dfd7c5; padding-top:14px; margin-top:16px }
+.mam-cover summary { font-weight:600 }
+.mam-cover details form { margin-top:12px }
+.mam-calendar main button:disabled, .mam-cover button:disabled { background:#d8dfd3; color:#526150; cursor:not-allowed }
+.mam-calendar main :focus-visible, .mam-cover :focus-visible, .mam-pick:focus-visible { outline:3px solid #bd6229; outline-offset:3px }
+@media(max-width:640px) {
+  .mam-row { grid-template-columns:6rem minmax(0,1fr); gap:12px }
+  .mam-row > .mam-status, .mam-row > .mam-pick { grid-column:2; justify-self:start }
+  .mam-time time { font-size:.8rem }
+  .mam-confirm { gap:8px }
+  .mam-confirm button { width:100% }
+}

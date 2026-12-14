@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Lớp học')}"></head>
+<body><header th:replace="~{shared :: header('classes')}"></header><main>
+<h1>Lớp học</h1><form th:action="@{/classes}" th:object="${classForm}" method="post">
+<input type="hidden" th:field="*{id}">
+<p role="alert" th:each="err : ${#fields.errors('*')}" th:text="${err}"></p>
+<label>Mã lớp <input th:field="*{code}" maxlength="16" required></label>
+<label>Tên lớp <input th:field="*{name}" maxlength="80" required></label>
+<label>Khối lớp <input type="number" th:field="*{grade}" min="1" max="12" required></label>
+<label><input type="checkbox" th:field="*{oneToOne}"> Lớp một kèm một (1:1)</label>
+<button>Lưu thông tin lớp</button></form>
+<ul><li th:each="c:${rows}"><a th:href="@{/classes(edit=${c.id})}" th:text="|${c.code} · ${c.name}|"></a>
+<span th:if="${c.grade != null}" th:text="|Khối ${c.grade}|"></span> <strong th:if="${c.oneToOne}">1:1</strong></li></ul>
+</main></body></html>

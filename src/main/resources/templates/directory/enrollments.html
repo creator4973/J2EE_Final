@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Ghi danh')}"></head>
+<body><header th:replace="~{shared :: header('enrollments')}"></header><main>
+<h1>Ghi danh</h1><p role="alert" th:if="${error}" th:text="${error}"></p><p role="status" th:if="${success}" th:text="${success}"></p>
+<form th:action="@{/enrollments}" th:object="${enrollmentForm}" method="post">
+<p role="alert" th:each="err : ${#fields.errors('*')}" th:text="${err}"></p>
+<label>Học viên <select th:field="*{studentId}" required><option value="">Chọn học viên</option>
+<option th:each="s:${students}" th:value="${s.id}" th:text="|${s.code} · ${s.fullName}|"></option></select></label>
+<label>Lớp <select th:field="*{classId}" required><option value="">Chọn lớp</option>
+<option th:each="c:${classes}" th:value="${c.id}" th:text="|${c.code} · ${c.name}|"></option></select></label>
+<label>Ngày bắt đầu học <input type="date" th:field="*{startDate}" required></label>
+<label>Ngày kết thúc học (nếu có) <input type="date" th:field="*{endDate}"></label>
+<button>Ghi danh</button></form>
+<ul><li th:each="e:${rows}">
+<span th:text="|${e.student.fullName} · ${e.studyClass.name} · Từ ${e.startDate}|"></span>
+<span th:if="${e.endDate != null}" th:text="|Đến ${e.endDate}|"></span>
+<form th:if="${e.endDate == null}" th:action="@{/enrollments/{id}/end(id=${e.id})}" method="post">
+<label>Ngày kết thúc <input name="endDate" type="date" required th:min="${e.startDate}"></label><button>Lưu ngày kết thúc</button>
+</form></li></ul></main></body></html>

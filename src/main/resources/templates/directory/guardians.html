@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Phụ huynh')}"></head>
+<body><header th:replace="~{shared :: header('guardians')}"></header>
+<main class="mam-lane mam-people">
+<link rel="stylesheet" th:href="@{/admin/mam-directory.css}">
+<p class="mam-kicker">Hồ sơ gia đình</p>
+<h1>Phụ huynh</h1>
+<p>Có thể dùng chung một hồ sơ phụ huynh cho nhiều học viên. Chọn học viên để xem học phí và phiếu thu.</p>
+<p class="notice" role="status" th:if="${success}" th:text="${success}"></p>
+<nav class="actions" aria-label="Hồ sơ gia đình">
+  <a href="#directory">Danh bạ gia đình</a>
+  <a href="#contact">Hồ sơ phụ huynh</a>
+  <a href="#link">Liên kết học viên</a>
+</nav>
+<section class="panel" id="directory">
+  <h2>Danh bạ gia đình</h2>
+  <p th:if="${guardians.isEmpty()}">Chưa có hồ sơ phụ huynh.</p>
+  <div class="mam-people-list">
+  <article class="mam-person" th:each="g : ${guardians}" th:with="family=${links.?[guardianId == #vars.g.id]}">
+    <div class="actions">
+      <span th:replace="~{directory/avatar :: profile('guardian', ${g.id}, ${g.fullName}, ${g.email == 'phuhuynh.mam.demo@example.invalid' or g.email == 'phuhuynh.mam.demo@example.com'})}"></span>
+      <div>
+        <h3 th:text="${g.fullName}"></h3>
+        <div class="actions">
+          <span th:text="${g.phone}"></span>
+          <span class="muted" th:if="${!#strings.isEmpty(g.email)}" th:text="${g.email}"></span>
+        </div>
+      </div>
+      <a th:href="@{/admin/guardians#contact(edit=${g.id})}" th:aria-label="|Sửa hồ sơ ${g.fullName}|">Sửa hồ sơ</a>
+    </div>
+    <p class="muted" th:if="${family.empty}">Chưa liên kết với học viên nào.</p>
+    <ul th:unless="${family.empty}">
+      <li class="actions" th:each="link : ${family}" th:with="child=${students.^[id == #vars.link.studentId]}">
+        <span th:text="${link.studentName}"></span>
+        <span th:if="${child != null}" class="muted" th:text="${child.code}"></span>
+        <span th:text="|· ${link.relationship}|"></span>
+        <strong class="notice" th:if="${link.primaryContact}">· Liên hệ chính</strong>
+        <a th:if="${child != null}" th:href="@{/admin/finance#receipts(student=${child.code})}"
+           th:aria-label="|Xem học phí của ${child.fullName} · ${child.code}|">Xem học phí</a>
+      </li>
+    </ul>
+  </article>
+  </div>
+</section>
+<section class="panel" id="contact"><h2 th:text="${contactForm.id == null ? 'Thêm phụ huynh' : 'Sửa hồ sơ phụ huynh'}"></h2>
+<form class="mam-form" th:action="@{/admin/guardians}" th:object="${contactForm}" method="post">
+<input type="hidden" th:field="*{id}">
+<div role="alert" th:if="${#fields.hasErrors('*')}" th:each="err : ${#fields.errors('*')}" th:text="${err}"></div>
+<p><label>Họ và tên <input th:field="*{fullName}" required maxlength="90"></label></p>
+<p><label>Điện thoại <input th:field="*{phone}" type="tel" required maxlength="24"></label></p>
+<p><label>Email <input th:field="*{email}" type="email" maxlength="130"></label></p>
+<p><label>Địa chỉ liên hệ <input th:field="*{address}" maxlength="250"></label></p>
+<div class="actions">
+  <button>Lưu hồ sơ</button>
+  <a th:if="${contactForm.id != null}" th:href="@{/admin/guardians}">Hủy sửa</a>
+</div>
+</form></section>
+<section class="panel" id="link"><h2>Liên kết với học viên</h2>
+<form class="mam-form" th:action="@{/admin/guardians/link}" th:object="${linkForm}" method="post">
+<div role="alert" th:if="${#fields.hasErrors('*')}" th:each="err : ${#fields.errors('*')}" th:text="${err}"></div>
+<p><label>Phụ huynh <select th:field="*{guardianId}" required><option value="">Chọn phụ huynh</option>
+<option th:each="g : ${guardians}" th:value="${g.id}" th:text="|${g.fullName} · ${g.phone}|"></option></select></label></p>
+<p><label>Học viên <select th:field="*{studentId}" required><option value="">Chọn học viên</option>
+<option th:each="s : ${students}" th:value="${s.id}" th:text="|${s.code} · ${s.fullName}|"></option></select></label></p>
+<p><label>Quan hệ với học viên <input th:field="*{relationship}" required maxlength="40" placeholder="Ví dụ: mẹ, ông nội, bà ngoại"></label></p>
+<p><label><input type="checkbox" th:field="*{primaryContact}"> Chọn làm người liên hệ chính của học viên</label></p>
+<div class="actions"><button>Lưu liên kết</button></div>
+</form>
+</section>
+</main></body></html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hôm nay · Mầm</title>
+  <link rel="stylesheet" th:href="@{/center.css}">
+  <link rel="stylesheet" th:href="@{/teaching/mam/schedule.css}">
+  <link rel="stylesheet" th:href="@{/admin/mam-overview.css}">
+  <script defer th:src="@{/teaching/mam/cover.js}"></script>
+</head>
+<body class="mam-overview">
+<header th:replace="~{shared :: header('overview')}"></header>
+<main>
+  <div class="day-heading">
+    <div>
+      <div class="day-brand">
+        <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <path d="M14 25C14 16 13 9 23 5M14 22Q13 13 5 13" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M14 15Q12 2 26 2Q26 14 14 15M13 19Q0 22 1 10Q12 9 13 19" fill="currentColor"/>
+        </svg>
+        Mầm · Quản trị
+      </div>
+      <div class="day-welcome">
+        <h1>Chào bạn!</h1>
+        <svg class="day-friends" viewBox="0 0 138 70" aria-hidden="true" focusable="false">
+          <defs>
+            <symbol id="mam-friend" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="28" fill="var(--portrait-bg, #f8d093)"/>
+              <path d="M10 49Q11 38 28 38T46 49A28 28 0 0 1 10 49" fill="var(--shirt, #397655)"/>
+              <path d="M25 35v7q3 5 6 0v-7" fill="#df9569"/>
+              <path d="M12 32Q6 9 27 8Q47 6 44 31Z" fill="#41332c"/>
+              <path d="M15 26C8 21 10 34 16 32Q18 40 28 40T40 32C46 34 48 21 41 26L39 19Q31 22 24 16Q22 21 15 21Z" fill="#ffbe8c"/>
+              <g fill="#362b28">
+                <circle cx="22" cy="27" r="1.5"/><circle cx="34" cy="27" r="1.5"/>
+              </g>
+              <path d="M25 33q3 3 6 0" fill="none" stroke="#803d2d" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M18 31h3m14 0h3" stroke="#eb8766" stroke-width="2" stroke-linecap="round"/>
+              <g fill="none" stroke="#533d31" stroke-width="1.3" class="day-glasses">
+                <circle cx="22" cy="27" r="5"/><circle cx="34" cy="27" r="5"/><path d="M27 27h2"/>
+              </g>
+            </symbol>
+          </defs>
+          <g transform="rotate(-9 36 39)">
+            <use href="#mam-friend" x="8" y="11" width="56" height="56"/>
+            <circle cx="20" cy="24" r="7" fill="#41332c"/>
+            <path d="M18 27q-2-6-7-4q1 5 7 4m0 0q6-4 3-9q-5 3-3 9" fill="#a9cb78"/>
+          </g>
+          <use class="day-pal" href="#mam-friend" x="65" y="5" width="56" height="56" transform="rotate(9 93 33)"/>
+          <path d="M60 0l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM129 31l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#d98735"/>
+        </svg>
+      </div>
+      <time th:datetime="${today}">Hôm nay · <span th:text="${todayLabel}"></span></time>
+    </div>
+    <a class="day-calendar" th:href="@{/teaching}">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 2v6m8-6v6M7 15h3m3 0h4"/>
+      </svg>
+      Xem lịch học
+    </a>
+  </div>
+  <p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+
+  <div class="day-columns">
+    <div class="day-priority">
+      <section class="day-inbox" aria-labelledby="urgent-title">
+        <svg class="day-sprout" viewBox="0 0 128 98" aria-hidden="true">
+          <circle cx="81" cy="52" r="36" fill="#f5d28d"/>
+          <path d="M50 91Q9 79 10 47Q47 49 50 91" fill="#83ae6f"/>
+          <path d="M47 69Q36 15 83 5Q87 43 47 69" fill="#377457"/>
+          <path d="M55 91Q72 49 121 55Q108 94 55 91" fill="#588e5c"/>
+          <path d="M49 97Q40 61 70 23M47 89Q37 69 22 59M50 96Q71 71 103 64"
+                stroke="#28513a" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h2 id="urgent-title">Việc cần xử lý</h2>
+        <div class="day-clear" th:if="${requests.empty}">
+          <p>Không có yêu cầu dạy thay hoặc trợ giảng đang chờ.</p>
+          <a th:href="@{/teaching}">Sắp xếp lịch học <span aria-hidden="true">→</span></a>
+        </div>
+        <article class="day-request" th:each="l, index : ${requests}" th:if="${index.index lt 3}">
+          <time th:datetime="|${l.lessonDate}T${l.startTime}|"
+                th:text="|${#temporals.format(l.startTime, 'HH:mm')} · ${#temporals.format(l.lessonDate, 'dd/MM/yyyy')}|"></time>
+          <h3><a th:href="@{/teaching/{id}(id=${l.id})}" th:text="${l.className}"></a></h3>
+          <div class="day-person">
+            <span th:replace="~{directory/avatar :: profile('staff', ${l.teacher}, ${l.teacher}, ${l.teacher == 'teacher-demo'})}"></span>
+            <div>
+              <strong th:text="${l.teacher}"></strong>
+              <p th:text="${l.coverReason}"></p>
+            </div>
+          </div>
+          <th:block th:replace="~{teaching/cover :: picker(${l})}"></th:block>
+        </article>
+        <a class="day-more" th:href="@{/admin/teaching}">Xem tất cả yêu cầu <span aria-hidden="true">→</span></a>
+      </section>
+      <dl class="day-totals" aria-label="Tình hình hôm nay">
+        <div><dt>Buổi học hôm nay</dt><dd th:text="${todayCount}"></dd></div>
+        <div><dt>Đã hoàn thành</dt><dd th:text="${completedToday}"></dd></div>
+        <div><dt>Chờ phân công</dt><dd th:text="${requests.size()}"></dd></div>
+      </dl>
+    </div>
+
+    <section class="day-upcoming" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Buổi học sắp tới</h2>
+      <div class="day-free" th:if="${upcomingLessons.empty}">
+        <svg viewBox="0 0 52 52" width="52" height="52" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="50" height="50" rx="18" fill="#f5e9c9"/>
+          <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+            <rect x="13" y="15" width="26" height="24" rx="5" fill="#fffdf6"/>
+            <path d="M13 22h26M20 12v6m12-6v6m-6 8v5l4 2"/>
+          </g>
+        </svg>
+        <div>
+          <strong>Chưa có buổi học sắp tới.</strong>
+          <small>Khi có lịch, bạn sẽ thấy giờ học, lớp và giáo viên ở đây.</small>
+        </div>
+      </div>
+      <ol class="day-list">
+        <li th:each="l : ${upcomingLessons}" th:with="sub=${l.coverRole?.name() == 'SUBSTITUTE'},lead=${sub ? l.coverUsername : l.teacher}">
+          <a th:href="@{/teaching/{id}(id=${l.id})}">
+            <time th:datetime="|${l.lessonDate}T${l.startTime}|">
+              <strong th:text="${#temporals.format(l.startTime, 'HH:mm')}"></strong>
+              <small th:text="${l.lessonDate == today ? 'Hôm nay' : #temporals.format(l.lessonDate, 'dd/MM/yyyy')}"></small>
+            </time>
+            <span class="day-node" aria-hidden="true"></span>
+            <span class="day-lesson">
+              <strong th:text="${l.className}"></strong>
+              <span class="day-person">
+                <span th:replace="~{directory/avatar :: profile('staff', ${lead}, ${lead}, ${lead == 'teacher-demo'})}"></span>
+                <span>
+                  <small th:text="${sub ? 'Dạy thay · ' + lead : lead}"></small>
+                  <small th:if="${l.coverRole?.name() == 'ASSISTANT'}" th:text="|Trợ giảng · ${l.coverUsername}|"></small>
+                </span>
+              </span>
+              <small class="day-waiting" th:if="${l.waiting()}">Chờ phân công</small>
+            </span>
+            <span class="day-arrow" aria-hidden="true">›</span>
+          </a>
+        </li>
+      </ol>
+      <a class="day-more" th:href="@{/teaching}">Xem toàn bộ lịch <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+
+  <section class="day-center" aria-labelledby="center-title">
+    <h2 id="center-title">Tổng quan trung tâm</h2>
+    <dl class="day-facts">
+      <div><dt>Học viên đang theo học</dt><dd th:text="${activeStudents}"></dd></div>
+      <div><dt>Hồ sơ học viên</dt><dd th:text="${studentCount}"></dd></div>
+      <div><dt>Giáo viên đang hoạt động</dt><dd th:text="${teacherCount}"></dd></div>
+      <div><dt>Lớp học</dt><dd th:text="${classCount}"></dd></div>
+      <div><dt>Lượt ghi danh</dt><dd th:text="${enrollmentCount}"></dd></div>
+    </dl>
+    <div class="day-columns">
+      <section class="day-info">
+        <h3>Lớp theo khối</h3>
+        <ul class="day-grades">
+          <li th:each="row : ${gradeCounts}" th:text="|${row.grade == null ? 'Chưa phân khối' : 'Khối ' + row.grade} · ${row.classCount} lớp|"></li>
+        </ul>
+        <p class="day-empty" th:if="${gradeCounts.empty}">Chưa có lớp.</p>
+      </section>
+      <section class="day-info">
+        <h3>Điểm danh đã ghi nhận</h3>
+        <p th:text="|Có mặt hoặc đến muộn: ${presentMarks} · Vắng mặt: ${absentMarks} · Nghỉ có phép: ${excusedMarks}|"></p>
+        <small>Không tính buổi đã hủy và lượt chưa điểm danh.</small>
+      </section>
+      <details class="day-info">
+        <summary>Danh sách ghi danh</summary>
+        <ul class="day-records">
+          <li class="day-person" th:each="row : ${roster}">
+            <span th:replace="~{directory/avatar :: profile('student', ${row.student.id}, ${row.student.fullName}, ${row.student.code == 'MAM-PARENT-DEMO'})}"></span>
+            <div>
+              <strong th:text="${row.student.fullName}"></strong>
+              <small th:text="|${row.student.code} · ${row.studyClass.name}|"></small>
+            </div>
+          </li>
+        </ul>
+        <p class="day-empty" th:if="${roster.empty}">Chưa có học viên ghi danh.</p>
+      </details>
+      <details class="day-info">
+        <summary>Bài tập theo hạn nộp</summary>
+        <ul class="day-records">
+          <li class="day-person" th:each="task : ${tasks}">
+            <time th:datetime="${task.dueDate}" th:text="${#temporals.format(task.dueDate, 'dd/MM/yyyy')}"></time>
+            <div>
+              <strong th:text="${task.title}"></strong>
+              <small th:text="${task.className}"></small>
+            </div>
+          </li>
+        </ul>
+        <p class="day-empty" th:if="${tasks.empty}">Chưa có bài tập.</p>
+      </details>
+    </div>
+    <a class="day-more" th:href="@{/admin/finance}">Xem học phí, tiền công và thu chi <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+</body>
+</html>

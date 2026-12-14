@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Nhân sự')}"></head>
+<body class="mam-staff-page"><header th:replace="~{shared :: header('staff')}"></header>
+<main class="mam-lane mam-staff">
+<link rel="stylesheet" th:href="@{/admin/mam-directory.css}">
+<p class="mam-kicker">Quản lý đội ngũ</p>
+<h1>Nhân sự và phân công</h1><p role="status" th:if="${success}" th:text="${success}"></p>
+<nav class="actions" aria-label="Quản lý nhân sự">
+  <a href="#create">Thêm nhân sự</a>
+  <a href="#accounts">Danh sách nhân sự</a>
+  <a href="#assign">Phân công theo lớp</a>
+  <a th:if="${@centerGoogle.enabled()}" th:href="@{/admin/staff/google}">Duyệt đăng nhập bằng Google</a>
+</nav>
+<section class="panel" id="create"><h2>Tạo tài khoản</h2>
+<form class="mam-form" th:action="@{/admin/staff}" th:object="${staffForm}" method="post">
+<div role="alert" th:if="${#fields.hasErrors('*')}" th:each="err : ${#fields.errors('*')}" th:text="${err}"></div>
+<p><label>Tên đăng nhập <input th:field="*{username}" required minlength="3" maxlength="40"></label></p>
+<p><label>Họ và tên hiển thị <input th:field="*{displayName}" required maxlength="90"></label></p>
+<p><label>Mật khẩu <input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="72"></label></p>
+<p><label>Vai trò <select th:field="*{role}"><option value="TEACHER">Giáo viên</option>
+<option value="ASSISTANT">Trợ giảng</option><option value="ADMIN">Quản trị viên</option></select></label></p>
+<div class="actions"><button>Tạo tài khoản</button></div>
+</form>
+</section>
+<section class="panel" id="accounts">
+  <h2>Danh sách nhân sự</h2>
+  <ul class="mam-people-list">
+    <li class="mam-person actions" th:each="a : ${accounts}">
+      <span th:replace="~{directory/avatar :: profile('staff', ${a.username}, ${a.displayName}, ${a.username == 'teacher-demo'})}"></span>
+      <div>
+        <strong th:text="${a.displayName}"></strong>
+        <div class="muted" th:text="${a.username}"></div>
+      </div>
+      <span class="mam-role" th:text="${a.role == 'ADMIN' ? 'Quản trị viên' : (a.role == 'TEACHER' ? 'Giáo viên' : 'Trợ giảng')}"></span>
+      <span class="muted" th:unless="${a.enabled}">Đã khóa</span>
+    </li>
+  </ul>
+</section>
+<section class="panel" id="assign"><h2>Phân công theo lớp</h2>
+<form class="mam-form" th:action="@{/admin/staff/assign}" th:object="${assignmentForm}" method="post">
+<div role="alert" th:if="${#fields.hasErrors('*')}" th:each="err : ${#fields.errors('*')}" th:text="${err}"></div>
+<p><label>Lớp <select th:field="*{classId}" required><option value="">Chọn lớp</option>
+<option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}"></option></select></label></p>
+<p><label>Giáo viên hoặc trợ giảng <select th:field="*{username}" required><option value="">Chọn nhân sự</option>
+<option th:each="a : ${accounts}" th:if="${a.enabled and a.role != 'ADMIN'}" th:value="${a.username}" th:text="|${a.displayName} · ${a.username}|"></option></select></label></p>
+<p><label>Nhiệm vụ <select th:field="*{duty}"><option value="LEAD">Giáo viên phụ trách</option><option value="ASSISTANT">Trợ giảng</option></select></label></p>
+<div class="actions"><button>Lưu phân công</button></div>
+</form>
+<ul><li th:each="a : ${assignments}" th:text="|${a.className} · ${a.displayName} · ${a.duty == 'LEAD' ? 'Giáo viên phụ trách' : 'Trợ giảng'}|"></li></ul></section>
+</main></body></html>

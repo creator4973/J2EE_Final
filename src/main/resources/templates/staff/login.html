@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng nhập · Mầm</title><link rel="stylesheet" th:href="@{/center.css}"><style>
+  body{background:radial-gradient(ellipse at top left,#e7efd6,transparent 58%),#faf8ef;color:#214b39;
+    min-height:100vh;min-height:100svh;padding:22px 16px;display:grid;place-items:center}
+  main{box-sizing:border-box;width:min(100%,450px);padding:clamp(22px,5vw,38px);background:#fffef9;
+    border:1px solid #d8dfca;box-shadow:0 20px 56px #26473412;border-radius:26px}
+  .intro{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .intro svg{width:clamp(86px,27vw,122px);flex:none}
+  .intro b{font-weight:750;font-size:23px;letter-spacing:-.04em}
+  .intro p{margin:3px 0;color:#4b6654;font-size:15px}
+  h1{margin:16px 0 19px;font-size:28px}
+  input,button,.button{width:100%;border-radius:13px;min-height:46px}
+  input{background:white;color:#193c31;border:1px solid #a6b69d;margin-top:5px}
+  button,.button{font-weight:650;text-align:center;background:#22563e}
+  .button{background:#edf3e6;border:1px solid #c5d4b9;color:#1b5039}
+  .button:hover{background:#dcead0}
+  section{color:#536957;font-size:15px;margin-bottom:20px}
+  section p{margin:9px 0}
+  [role=alert]{color:#942f26}
+  :focus-visible{outline:3px solid #a35b24;outline-offset:3px}
+</style></head>
+<body><main>
+<div class="intro"><div><b>Mầm</b><p>Quản lý trung tâm dạy thêm</p></div><svg class="art" viewBox="0 0 230 208" aria-hidden="true"><ellipse cx="116" cy="180" rx="95" ry="13" fill="#cca85a" opacity=".32"/><g stroke="#173d35" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M108 148Q154 120 157 74Q171 20 191 30Q212 50 164 112Q205 68 218 87Q218 114 162 131Q196 122 205 141Q198 161 137 154" fill="#5a9b69"/><path d="M170 112Q182 88 191 62M156 133L194 108" fill="none"/><g transform="rotate(-11 100 102)"><path d="M30 65Q33 50 43 50H139L174 169Q176 180 161 180H49Z" fill="#164c3d"/><rect x="26" y="43" width="129" height="126" rx="13" fill="#fffdf3"/><path d="M26 79V57Q26 43 41 43H140Q155 43 155 58V79Z" fill="#ed7152"/><path d="M51 36V57M90 36V57M130 36V57" stroke-width="8"/><path d="M51 36V57M90 36V57M130 36V57" stroke="#f9dfaa" stroke-width="3"/><g stroke="none" fill="#c1d79d"><rect x="44" y="96" height="14" width="18" rx="4"/><rect x="78" y="96" height="14" width="18" rx="4"/><rect x="44" y="126" height="14" width="18" rx="4"/><rect x="78" y="126" height="14" width="18" rx="4"/></g><circle cx="126" cy="117" r="27" fill="#d3ea86"/><path d="M114 116L123 125L138 106" fill="none" stroke-width="5"/></g><path d="M16 14L28 26M41 7L42 22M4 40L16 41" fill="none"/><path d="M170 7Q170 22 184 22Q170 22 170 37Q170 22 156 22Q170 22 170 7" fill="#fff5db"/></g></svg></div>
+<h1>Đăng nhập</h1>
+<p role="alert" th:if="${param.error}">Tên đăng nhập hoặc mật khẩu không đúng.</p>
+<p th:if="${param.logout}">Bạn đã đăng xuất.</p>
+<section th:if="${@centerGoogle.enabled()}">
+<p><a class="button" th:href="@{/oauth2/authorization/google}">Đăng nhập bằng Google</a></p>
+<p>Lần đầu đăng nhập, trung tâm sẽ nhận địa chỉ email của bạn để xét duyệt.</p>
+</section>
+<form th:action="@{/login}" method="post">
+<p><label for="username">Tên đăng nhập</label><br><input id="username" name="username" required autocomplete="username"></p>
+<p><label for="password">Mật khẩu</label><br><input id="password" type="password" name="password" required autocomplete="current-password"></p>
+<button type="submit">Đăng nhập</button>
+</form></main></body></html>
